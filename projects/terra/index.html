@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terra · Live Seismic Globe</title>
+<meta name="description" content="Every earthquake on Earth, live from the USGS feed, rendered on a WebGL globe.">
+<link rel="stylesheet" href="css/styles.css?v=20260917-refresh1">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="stage"></canvas>
+<div class="aurora aurora--one"></div>
+<div class="aurora aurora--two"></div>
+
+<div class="boot" id="boot">
+  <div class="boot__letterbox boot__letterbox--top" aria-hidden="true"></div>
+  <div class="boot__letterbox boot__letterbox--bottom" aria-hidden="true"></div>
+  <div class="boot__copy">
+    <p class="boot__kicker">Planetary seismic intelligence</p>
+    <p class="boot__word">Terra</p>
+    <div class="boot__track"><span id="bootProgress"></span></div>
+    <div class="boot__meta">
+      <span id="bootLabel">Entering orbit</span>
+      <span id="bootPercent">00%</span>
+    </div>
+  </div>
+  <p class="boot__skip">Click to skip</p>
+</div>
+
+<header class="brand">
+  <p class="brand__kicker"><span class="brand__signal"></span> Planetary seismic monitor</p>
+  <h1 class="brand__name">Terra</h1>
+  <p class="brand__blurb">Watch our planet move in real time.</p>
+</header>
+
+<div class="toolbar">
+  <nav class="ranges" id="ranges" aria-label="Time range">
+    <button type="button" class="range is-active" data-feed="all_day">24h</button>
+    <button type="button" class="range" data-feed="all_week">7d</button>
+    <button type="button" class="range" data-feed="all_month">30d</button>
+    <button type="button" class="range" data-feed="significant_month">Significant</button>
+  </nav>
+  <div class="view-controls" role="group" aria-label="View controls">
+    <button type="button" class="icon-button" id="layersToggle" aria-label="Display options" aria-expanded="false" aria-controls="layersPanel">
+      <span class="icon-button__glyph icon-button__glyph--layers" aria-hidden="true"></span>
+      <span>Display</span>
+      <span class="filter-badge" id="layerBadge" hidden>0</span>
+    </button>
+    <button type="button" class="icon-button" id="storyToggle" aria-pressed="false">
+      <span class="icon-button__glyph icon-button__glyph--story" aria-hidden="true"></span>
+      <span>Story</span>
+    </button>
+    <button type="button" class="icon-button" id="shareToggle" aria-label="Share this view" aria-expanded="false" aria-controls="sharePanel">
+      <span class="icon-button__glyph icon-button__glyph--share" aria-hidden="true"></span>
+      <span>Share</span>
+    </button>
+    <button type="button" class="icon-button" id="filterToggle" aria-label="Filter events, no filters active" aria-expanded="false" aria-controls="filterPanel">
+      <span class="icon-button__glyph icon-button__glyph--filter" aria-hidden="true"></span>
+      <span>Filter</span>
+      <span class="filter-badge" id="filterBadge" hidden>0</span>
+    </button>
+  </div>
+</div>
+
+<section class="hud-panel layers-panel" id="layersPanel" aria-label="Display options" hidden>
+  <div class="hud-panel__head">
+    <div>
+      <p class="hud-panel__kicker">Display</p>
+      <p class="hud-panel__sub">What the globe draws, and how it sounds</p>
+    </div>
+    <button type="button" class="hud-panel__close" id="layersClose" aria-label="Close display options">&times;</button>
+  </div>
+
+  <fieldset class="filter-group filter-group--lead">
+    <legend>Colour events by</legend>
+    <div class="filter-chips" id="colorModes">
+      <button type="button" class="filter-chip is-active" data-mode="magnitude" aria-pressed="true">Magnitude</button>
+      <button type="button" class="filter-chip" data-mode="depth" aria-pressed="false">Depth</button>
+    </div>
+  </fieldset>
+
+  <label class="filter-switch">
+    <span>
+      <strong>Tectonic plates</strong>
+      <small>The plate edges most earthquakes happen along</small>
+    </span>
+    <input id="plateToggle" type="checkbox" checked>
+    <span class="filter-switch__track" aria-hidden="true"></span>
+  </label>
+
+  <label class="filter-switch">
+    <span>
+      <strong>Sunlight</strong>
+      <small>Real day/night line and city lights</small>
+    </span>
+    <input id="sunToggle" type="checkbox" checked>
+    <span class="filter-switch__track" aria-hidden="true"></span>
+  </label>
+
+  <label class="filter-switch">
+    <span>
+      <strong>Quake clusters <em class="switch-count" id="sequenceBadge">0</em></strong>
+      <small>Rings around spots where three or more quakes hit close together in place and time, usually one big quake and its aftershocks. Click a ring for the details.</small>
+    </span>
+    <input id="sequenceToggle" type="checkbox" checked>
+    <span class="filter-switch__track" aria-hidden="true"></span>
+  </label>
+
+  <label class="filter-switch">
+    <span>
+      <strong>Felt intensity</strong>
+      <small>Estimated reach of perceptible shaking. Community CDI takes priority, then modeled ShakeMap MMI, then a conservative Terra estimate.</small>
+    </span>
+    <input id="feltToggle" type="checkbox">
+    <span class="filter-switch__track" aria-hidden="true"></span>
+  </label>
+
+  <div class="intensity-key" aria-label="Felt intensity sources">
+    <p>Source colours</p>
+    <span><i class="intensity-key__dot intensity-key__dot--cdi"></i>Observed community CDI</span>
+    <span><i class="intensity-key__dot intensity-key__dot--mmi"></i>ShakeMap modeled MMI</span>
+    <span><i class="intensity-key__dot intensity-key__dot--estimate"></i>Terra estimate</span>
+  </div>
+
+  <label class="filter-switch">
+    <span>
+      <strong>Sound</strong>
+      <small>Plays a tone per quake: bigger hits harder, deeper sounds lower</small>
+    </span>
+    <input id="soundToggle" type="checkbox">
+    <span class="filter-switch__track" aria-hidden="true"></span>
+  </label>
+
+  <div class="volume-row" id="soundVolumeRow" hidden>
+    <label for="soundVolume">Volume</label>
+    <input id="soundVolume" type="range" min="0" max="100" value="55">
+  </div>
+</section>
+
+<section class="hud-panel share-panel" id="sharePanel" aria-label="Share this view" hidden>
+  <div class="hud-panel__head">
+    <div>
+      <p class="hud-panel__kicker">Share</p>
+      <p class="hud-panel__sub">A link that reopens exactly this view</p>
+    </div>
+    <button type="button" class="hud-panel__close" id="shareClose" aria-label="Close share">&times;</button>
+  </div>
+
+  <div class="share-field">
+    <input id="shareUrl" type="text" readonly spellcheck="false" aria-label="Link to this view">
+    <button type="button" class="share-copy" id="shareCopy">Copy link</button>
+  </div>
+  <p class="share-status" id="shareStatus" role="status"></p>
+
+  <p class="share-legend">The link reopens</p>
+  <ul class="share-summary" id="shareSummary"></ul>
+
+  <button type="button" class="share-native" id="shareNative" hidden>Share to an app</button>
+  <p class="share-note">Sound stays off for whoever opens it.</p>
+</section>
+
+<section class="filter-panel" id="filterPanel" aria-label="Search and filter earthquakes" hidden>
+  <div class="filter-panel__head">
+    <div>
+      <p class="filter-panel__kicker">Event explorer</p>
+      <p class="filter-panel__count" id="filterCount">All events</p>
+    </div>
+    <button type="button" class="filter-panel__close" id="filterClose" aria-label="Close filters">&times;</button>
+  </div>
+
+  <label class="search-field" for="placeSearch">
+    <span class="search-field__icon" aria-hidden="true"></span>
+    <input id="placeSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countryResults" autocomplete="off" spellcheck="false" placeholder="Fly to a country">
+    <kbd>/</kbd>
+  </label>
+  <div class="country-results" id="countryResults" role="listbox" aria-label="Countries" hidden></div>
+
+  <fieldset class="filter-group">
+    <legend>Minimum magnitude</legend>
+    <div class="filter-chips" id="magnitudeFilters">
+      <button type="button" class="filter-chip is-active" data-value="-10" aria-pressed="true">Any</button>
+      <button type="button" class="filter-chip" data-value="2.5" aria-pressed="false">2.5+</button>
+      <button type="button" class="filter-chip" data-value="4.5" aria-pressed="false">4.5+</button>
+      <button type="button" class="filter-chip" data-value="6" aria-pressed="false">6.0+</button>
+    </div>
+  </fieldset>
+
+  <fieldset class="filter-group">
+    <legend>Focal depth</legend>
+    <div class="filter-chips" id="depthFilters">
+      <button type="button" class="filter-chip is-active" data-value="all" aria-pressed="true">Any</button>
+      <button type="button" class="filter-chip" data-value="shallow" aria-pressed="false">Shallow <small>&lt;70 km</small></button>
+      <button type="button" class="filter-chip" data-value="intermediate" aria-pressed="false">Intermediate</button>
+      <button type="button" class="filter-chip" data-value="deep" aria-pressed="false">Deep <small>300+ km</small></button>
+    </div>
+  </fieldset>
+
+  <label class="filter-switch">
+    <span>
+      <strong>Tsunami flagged only</strong>
+      <small>Events sent for tsunami evaluation</small>
+    </span>
+    <input id="tsunamiFilter" type="checkbox">
+    <span class="filter-switch__track" aria-hidden="true"></span>
+  </label>
+
+  <div class="filter-panel__foot">
+    <button type="button" class="filter-reset" id="filterReset">Reset filters</button>
+    <span id="filterSummary">Showing all events</span>
+  </div>
+</section>
+
+<div class="filter-empty" id="filterEmpty" hidden>
+  <span class="filter-empty__orbit" aria-hidden="true"></span>
+  <strong>No matching events</strong>
+  <p>Try a broader place name or fewer filters.</p>
+  <button type="button" id="emptyReset">Clear filters</button>
+</div>
+
+<aside class="country-focus" id="countryFocus" aria-live="polite" hidden>
+  <span class="country-focus__line" aria-hidden="true"></span>
+  <button type="button" class="country-focus__close" id="countryFocusClose" aria-label="Close seismic briefing">&times;</button>
+  <p class="country-focus__kicker" id="countryFocusKicker">Seismic briefing</p>
+  <div class="country-focus__row">
+    <span class="country-focus__code" id="countryFocusCode">--</span>
+    <div>
+      <h2 id="countryFocusName">Country</h2>
+      <p><span id="countryFocusRegion">Region</span> · <span id="countryFocusCoords">0°, 0°</span></p>
+    </div>
+  </div>
+  <p class="country-focus__context" id="countryFocusContext">Current range · all events</p>
+  <div class="country-focus__stats">
+    <div><span>Inside country</span><strong id="countryInsideCount">0</strong></div>
+    <div><span>Nearby offshore</span><strong id="countryNearbyCount">0</strong></div>
+  </div>
+  <div class="country-focus__events" id="countryFocusEvents">
+    <button type="button" id="countryStrongest"><span>Strongest</span><strong id="countryStrongestValue">--</strong><small id="countryStrongestPlace"></small></button>
+    <div><span>Latest</span><strong id="countryLatestValue">--</strong><small id="countryLatestPlace"></small></div>
+  </div>
+  <figure class="country-timeline">
+    <figcaption>
+      <span>Events through time</span>
+      <small id="countryTimelineCaption">Height and size show magnitude</small>
+    </figcaption>
+    <svg id="countryTimeline" viewBox="0 0 312 112" role="img" aria-labelledby="countryTimelineTitle countryTimelineDesc">
+      <title id="countryTimelineTitle">Regional earthquake timeline</title>
+      <desc id="countryTimelineDesc">Earthquakes appear from oldest to newest. Higher and larger circles indicate stronger magnitudes; colour indicates depth.</desc>
+      <g class="country-timeline__grid" aria-hidden="true">
+        <line x1="10" y1="22" x2="302" y2="22"></line>
+        <line x1="10" y1="58" x2="302" y2="58"></line>
+        <line x1="10" y1="94" x2="302" y2="94"></line>
+      </g>
+      <g id="countryTimelineMarks"></g>
+    </svg>
+    <div class="country-timeline__key" aria-hidden="true">
+      <span>Older</span>
+      <i></i>
+      <span>Now</span>
+    </div>
+  </figure>
+  <p class="country-focus__method" id="countryFocusMethod"></p>
+  <p class="country-focus__empty" id="countryFocusEmpty" hidden>No earthquakes inside this country in the current view.</p>
+</aside>
+
+<section class="readout" id="readout" aria-live="polite">
+  <div class="readout__eyebrow">
+    <span>Live telemetry</span>
+    <div class="readout__actions">
+      <span id="feedLabel">Past 24 hours</span>
+      <button class="telemetry-refresh" id="telemetryRefresh" type="button" aria-label="Refresh live USGS data now" aria-describedby="telemetryRefreshTip">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2.34 5.66"></path>
+          <path d="M20 5v6h-6"></path>
+        </svg>
+        <span class="telemetry-refresh__tip" id="telemetryRefreshTip" role="tooltip">Refresh now · automatic every 2 minutes</span>
+      </button>
+      <span class="telemetry-refresh__status" id="telemetryRefreshStatus" role="status"></span>
+    </div>
+  </div>
+  <div class="readout__grid">
+  <div class="readout__block readout__block--count">
+    <p class="readout__label">Events</p>
+    <p class="readout__value" id="statCount">--</p>
+  </div>
+  <div class="readout__block">
+    <p class="readout__label">Strongest</p>
+    <p class="readout__value" id="statMax">--</p>
+    <p class="readout__sub" id="statMaxPlace">&nbsp;</p>
+  </div>
+  <div class="readout__block">
+    <p class="readout__label">Last event</p>
+    <p class="readout__value readout__value--sm" id="statLatest">--</p>
+    <p class="readout__sub" id="statLatestPlace">&nbsp;</p>
+  </div>
+  </div>
+  <div class="readout__block readout__block--legend">
+    <p class="readout__label" id="legendLabel">Magnitude</p>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<aside class="event-card" id="eventCard" hidden>
+  <button type="button" class="event-card__close" id="eventClose" aria-label="Close event details">&times;</button>
+  <div class="event-card__ring"><span id="eventMagnitude">--</span></div>
+  <div class="event-card__content">
+    <p class="event-card__kicker">Selected seismic event</p>
+    <h2 class="event-card__title" id="eventPlace">Unknown location</h2>
+    <div class="event-card__facts">
+      <div><span>Depth</span><strong id="eventDepth">--</strong></div>
+      <div><span>Occurred</span><strong id="eventTime">--</strong></div>
+      <div><span>Coordinates</span><strong id="eventCoords">--</strong></div>
+      <div><span>Peak intensity</span><strong id="eventIntensity">--</strong></div>
+      <div><span>Felt reports</span><strong id="eventFelt">--</strong></div>
+      <div><span>Intensity source</span><strong id="eventIntensitySource">--</strong></div>
+      <div><span>Population exposed</span><strong id="eventExposure">Checking PAGER</strong></div>
+    </div>
+    <p class="event-card__caveat" id="eventDepthCaveat" hidden></p>
+    <p class="event-card__caveat" id="eventIntensityCaveat"></p>
+    <div class="event-quality" id="eventQuality" hidden>
+      <p class="event-quality__status" id="eventQualityStatus">
+        <i aria-hidden="true"></i><span id="eventQualityStatusText">Checking the USGS solution</span>
+      </p>
+      <details class="event-quality__more">
+        <summary>How well was this measured?</summary>
+        <div class="event-card__facts event-quality__grid" id="eventQualityGrid"></div>
+        <p class="event-quality__note">Straight from the USGS origin solution for this event. A smaller azimuthal gap and a nearer closest station mean a better-constrained location.</p>
+      </details>
+    </div>
+    <section class="event-history" aria-live="polite">
+      <div class="event-history__head">
+        <span>Compared with the preceding year</span>
+        <strong id="eventHistoryLabel">Reading local history</strong>
+      </div>
+      <div class="event-history__track" aria-hidden="true"><i id="eventHistoryTrack"></i></div>
+      <p id="eventHistoryDetail">Checking M2.5+ events within 500 km.</p>
+    </section>
+    <button class="event-card__compare" id="eventCompare" type="button">Compare with another earthquake</button>
+    <a class="event-card__link" id="eventLink" href="#" target="_blank" rel="noopener">Open USGS report <span>&nearr;</span></a>
+  </div>
+</aside>
+
+<div class="compare-tags" id="compareTags" aria-hidden="true">
+  <span class="compare-tag compare-tag--first" id="compareTagFirst" hidden>
+    <b class="compare-tag__ordinal">1</b>
+    <span class="compare-tag__name"></span>
+    <em class="compare-tag__mag"></em>
+  </span>
+  <span class="compare-tag compare-tag--second" id="compareTagSecond" hidden>
+    <b class="compare-tag__ordinal">2</b>
+    <span class="compare-tag__name"></span>
+    <em class="compare-tag__mag"></em>
+  </span>
+</div>
+
+<section class="compare-prompt" id="comparePrompt" aria-live="polite" hidden>
+  <div class="compare-prompt__intro">
+    <span>First event</span>
+    <strong id="comparePromptPlace">Unknown location</strong>
+    <p id="comparePromptHelp">Pick the second earthquake on the globe, or search the list.</p>
+  </div>
+  <div class="compare-picker" id="comparePicker">
+    <span class="compare-picker__label" id="comparePickerLabel">Second event</span>
+    <button type="button" class="compare-picker__button" id="compareSelect" aria-haspopup="listbox"
+            aria-expanded="false" aria-controls="compareOptions" aria-labelledby="comparePickerLabel compareSelectValue">
+      <span id="compareSelectValue">Search the list</span>
+      <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="compare-picker__menu" id="compareMenu" hidden>
+      <input type="search" class="compare-picker__search" id="compareSearch" placeholder="Search by place"
+             aria-label="Search earthquakes by place" autocomplete="off" role="combobox"
+             aria-controls="compareOptions" aria-autocomplete="list" aria-expanded="false">
+      <ul class="compare-picker__list" id="compareOptions" role="listbox" aria-label="Earthquakes you can compare"></ul>
+      <p class="compare-picker__empty" id="compareEmpty" hidden>No match in the current view.</p>
+    </div>
+  </div>
+  <button type="button" id="compareCancel">Cancel</button>
+</section>
+
+<aside class="comparison" id="comparison" aria-labelledby="comparisonTitle" hidden>
+  <div class="comparison__head">
+    <div>
+      <h2 id="comparisonTitle">Earthquake comparison</h2>
+      <p>The same measurements, explained side by side.</p>
+    </div>
+    <button type="button" class="comparison__close" id="comparisonClose" aria-label="Close comparison"></button>
+  </div>
+
+  <section class="comparison__charts" aria-labelledby="comparisonChartsTitle">
+    <h3 id="comparisonChartsTitle">At a glance</h3>
+
+    <div class="comparison-chart">
+      <div class="comparison-chart__head">
+        <span>Magnitude</span>
+        <small>Higher means stronger</small>
+      </div>
+      <div class="comparison-chart__row comparison-chart__row--first">
+        <span data-compare-name="first">First event</span>
+        <div class="comparison-chart__track" aria-hidden="true"><i id="compareMagnitudeBarA"></i></div>
+        <strong id="compareMagnitudeValueA">--</strong>
+      </div>
+      <div class="comparison-chart__row comparison-chart__row--second">
+        <span data-compare-name="second">Second event</span>
+        <div class="comparison-chart__track" aria-hidden="true"><i id="compareMagnitudeBarB"></i></div>
+        <strong id="compareMagnitudeValueB">--</strong>
+      </div>
+      <div class="comparison-chart__axis" aria-hidden="true"><span>M0</span><span>M4</span><span>M8+</span></div>
+    </div>
+
+    <div class="comparison-chart">
+      <div class="comparison-chart__head">
+        <span>Depth below the surface</span>
+        <small>Longer means deeper</small>
+      </div>
+      <div class="comparison-chart__row comparison-chart__row--first">
+        <span data-compare-name="first">First event</span>
+        <div class="comparison-chart__track" aria-hidden="true"><i id="compareDepthBarA"></i></div>
+        <strong id="compareDepthValueA">--</strong>
+      </div>
+      <div class="comparison-chart__row comparison-chart__row--second">
+        <span data-compare-name="second">Second event</span>
+        <div class="comparison-chart__track" aria-hidden="true"><i id="compareDepthBarB"></i></div>
+        <strong id="compareDepthValueB">--</strong>
+      </div>
+      <div class="comparison-chart__axis" aria-hidden="true">
+        <span>Surface</span><span id="compareDepthAxisMid">35 km</span><span id="compareDepthAxisEnd">70 km</span>
+      </div>
+    </div>
+
+    <div class="comparison-chart">
+      <div class="comparison-chart__head">
+        <span>Shaking intensity</span>
+        <small>Near the epicentre</small>
+      </div>
+      <div class="comparison-chart__row comparison-chart__row--first">
+        <span data-compare-name="first">First event</span>
+        <div class="comparison-chart__track" aria-hidden="true"><i id="compareIntensityBarA"></i></div>
+        <strong id="compareIntensityValueA">--</strong>
+      </div>
+      <div class="comparison-chart__row comparison-chart__row--second">
+        <span data-compare-name="second">Second event</span>
+        <div class="comparison-chart__track" aria-hidden="true"><i id="compareIntensityBarB"></i></div>
+        <strong id="compareIntensityValueB">--</strong>
+      </div>
+      <div class="comparison-chart__axis" aria-hidden="true"><span>Weak</span><span>Strong</span><span>Severe</span></div>
+    </div>
+  </section>
+
+  <div class="comparison__events">
+    <section class="comparison-event comparison-event--a">
+      <span class="comparison-event__label"><b>1</b>First event</span>
+      <strong class="comparison-event__mag" id="compareMagA">--</strong>
+      <h3 id="comparePlaceA">First earthquake</h3>
+      <p id="compareMetaA">--</p>
+      <button type="button" id="compareFocusA">Show on globe</button>
+    </section>
+    <section class="comparison-event comparison-event--b">
+      <span class="comparison-event__label"><b>2</b>Second event</span>
+      <strong class="comparison-event__mag" id="compareMagB">--</strong>
+      <h3 id="comparePlaceB">Second earthquake</h3>
+      <p id="compareMetaB">--</p>
+      <button type="button" id="compareFocusB">Show on globe</button>
+    </section>
+  </div>
+
+  <div class="comparison__answers">
+    <section>
+      <h3>Which released more energy?</h3>
+      <p id="compareMagnitudeAnswer">--</p>
+    </section>
+    <section>
+      <h3>Which was closer to the surface?</h3>
+      <p id="compareDepthAnswer">--</p>
+    </section>
+    <section class="comparison__compact">
+      <div><span>Distance apart</span><strong id="compareDistance">--</strong></div>
+      <div><span>Time apart</span><strong id="compareTime">--</strong></div>
+    </section>
+  </div>
+
+  <div class="comparison__actions">
+    <button type="button" id="compareSwap">Swap order</button>
+    <button type="button" id="compareRestart">Replace second event</button>
+  </div>
+</aside>
+
+<aside class="sequence-card event-card" id="sequenceCard" hidden>
+  <button type="button" class="event-card__close" id="sequenceClose" aria-label="Close sequence details">&times;</button>
+  <div class="event-card__ring sequence-card__ring"><span id="sequenceCount">--</span></div>
+  <div class="event-card__content">
+    <p class="event-card__kicker">Probable seismic sequence</p>
+    <h2 class="event-card__title" id="sequencePlace">Unknown region</h2>
+    <div class="event-card__facts">
+      <div><span>Mainshock</span><strong id="sequenceMagnitude">--</strong></div>
+      <div><span>Radius</span><strong id="sequenceRadius">--</strong></div>
+      <div><span>Duration</span><strong id="sequenceDuration">--</strong></div>
+    </div>
+    <p class="sequence-card__caveat">Statistical grouping by proximity and time, not an authoritative aftershock classification.</p>
+    <button type="button" class="event-card__link sequence-card__focus" id="sequenceFocus">Focus mainshock <span>&nearr;</span></button>
+  </div>
+</aside>
+
+<div class="tooltip" id="tooltip" hidden>
+  <p class="tooltip__mag" id="tipMag">--</p>
+  <p class="tooltip__place" id="tipPlace">--</p>
+  <p class="tooltip__meta" id="tipMeta">--</p>
+</div>
+
+<section class="timeline" id="timeline" aria-label="Earthquake timeline">
+  <div class="timeline__header">
+    <button class="play-button" id="playButton" type="button" aria-label="Play timeline">
+      <span class="play-button__icon"></span>
+    </button>
+    <div>
+      <p class="timeline__date" id="timelineDate">Live view</p>
+      <p class="timeline__caption"><span id="visibleCount">--</span> events visible</p>
+    </div>
+    <button class="live-button is-live" id="liveButton" type="button"><span></span> Live</button>
+  </div>
+  <div class="timeline__rail">
+    <input type="range" id="timelineRange" min="0" max="1000" value="1000" aria-label="Timeline position">
+    <div class="timeline__fill" id="timelineFill"></div>
+    <div class="timeline__ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="story" id="story" aria-live="polite" hidden>
+  <div class="story__bar"><span id="storyProgress"></span></div>
+  <div class="story__head">
+    <p class="story__kicker"><span class="story__label">Story mode</span> <span class="story__count" id="storyCount">01 / 06</span></p>
+    <div class="story__actions">
+      <button type="button" class="story__btn" id="storyPrev">Back</button>
+      <button type="button" class="story__btn" id="storyNext">Next</button>
+      <button type="button" class="story__btn story__btn--exit" id="storyStop">Exit</button>
+    </div>
+  </div>
+  <div class="story__body">
+    <p class="story__mag" id="storyMag">--</p>
+    <div class="story__text">
+      <h2 class="story__place" id="storyPlace">Unknown region</h2>
+      <p class="story__narrative" id="storyNarrative"></p>
+      <div class="story__facts">
+        <div><span>Depth</span><strong id="storyDepth">--</strong></div>
+        <div><span>Region</span><strong id="storyRegion">--</strong></div>
+        <div><span>Tsunami review</span><strong id="storyTsunami">--</strong></div>
+      </div>
+      <span id="storyCoords" hidden></span>
+      <span id="storyBoundary" hidden></span>
+    </div>
+  </div>
+  <a class="story__link" id="storyLink" href="#" target="_blank" rel="noopener">Open USGS report <span>&nearr;</span></a>
+</section>
+
+<details class="story-context" id="storyContext" hidden>
+  <summary>
+    <span>Impact &amp; context</span>
+    <small>Optional visual guide</small>
+  </summary>
+  <div class="story-context__body" aria-live="polite">
+    <section class="story-signal">
+      <div class="story-signal__head">
+        <span>Shaking near the centre</span>
+        <strong id="storyIntensityValue">--</strong>
+      </div>
+      <div class="story-signal__spectrum" aria-hidden="true">
+        <i id="storyIntensityMarker"></i>
+      </div>
+      <div class="story-signal__scale" aria-hidden="true"><span>Weak</span><span>Severe</span></div>
+      <small id="storyIntensitySource">Waiting for a shaking estimate.</small>
+    </section>
+    <section class="story-signal">
+      <div class="story-signal__head">
+        <span>Compared with nearby quakes</span>
+        <strong id="storyHistoryLabel">Loading comparison</strong>
+      </div>
+      <div class="story-signal__rank" aria-hidden="true">
+        <i id="storyHistoryTrack"></i>
+      </div>
+      <div class="story-signal__scale" aria-hidden="true"><span>Common nearby</span><span>Unusually strong</span></div>
+      <small id="storyHistoryDetail">Comparing one year of nearby earthquakes.</small>
+    </section>
+    <section class="story-signal story-signal--exposure">
+      <div class="story-signal__head">
+        <span>People who may have felt it</span>
+        <strong id="storyExposureLabel">Checking USGS</strong>
+      </div>
+      <small id="storyExposureDetail">USGS does not publish this estimate for every earthquake.</small>
+    </section>
+  </div>
+</details>
+
+<footer class="statusbar">
+  <span class="statusbar__dot" id="liveDot"></span>
+  <span id="statusText">Loading</span>
+  <span class="statusbar__sep"></span>
+  <span id="fpsText">-- fps</span>
+  <span class="statusbar__hint">Drag to orbit &middot; hover to inspect &middot; click to focus</span>
+</footer>
+
+<div class="failure" id="failure" hidden>
+  <div class="failure__card">
+    <p class="failure__kicker">Unable to start</p>
+    <h2 class="failure__title" id="failureTitle">Something went wrong</h2>
+    <p class="failure__body" id="failureBody"></p>
+    <button type="button" class="btn" id="retryBtn">Try again</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js?v=20260917-refresh1"></script>
+</body>
+</html>

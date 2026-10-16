@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found · Seif Al Qutob</title>
+  <link rel="icon" href="/portfolio/assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --text: #f4f7fb;
+      --muted: #9db0c9;
+      --accent: #3d8bfd;
+      --font: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background: radial-gradient(ellipse at 30% 20%, #152238, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--font);
+      text-align: center;
+    }
+    p { color: var(--muted); margin: 12px 0 28px; max-width: 36ch; line-height: 1.5; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.02em; }
+    .code { color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+    a {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #061018;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="code">404</p>
+    <h1>This page is not here</h1>
+    <p>The link may be outdated, or the page moved. Head back to the portfolio.</p>
+    <a href="/portfolio/">Back to portfolio</a>
+  </main>
+</body>
+</html>

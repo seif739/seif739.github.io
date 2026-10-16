@@ -1,0 +1,10 @@
+# Workspace root · points crawlers at the portfolio sitemap.
+# Update the Sitemap URL after GitHub Pages is live if your path differs.
+User-agent: *
+Allow: /
+
+Disallow: /_dev/
+Disallow: /.cursor/
+Disallow: /.vscode/
+
+Sitemap: https://seif739.github.io/portfolio/sitemap.xml

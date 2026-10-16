@@ -1,0 +1,12 @@
+# Store text with LF in the repo so Cursor (Windows) and Codex (Linux) produce identical diffs.
+* text=auto
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+*.mp3 binary
+*.wav binary
+*.pdf binary
+*.woff2 binary

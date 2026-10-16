@@ -1,0 +1,52 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+__pycache__/
+*.pyc
+
+# Cursor / VS Code (local tooling, not the website)
+.cursor/
+.vscode/
+.agents/
+skills-lock.json
+
+# Local design previews and resume tooling (not for public Pages)
+_dev/
+.impeccable/review/
+resume-preview.html
+build_resume.py
+_rebuild_cv_base.py
+
+# Duplicate / unused local assets (site serves webp; keep og-image.png for social)
+AlQutobSeifCV2026.pdf
+AlQutobSeifCV2026_updated.pdf
+portfolio/assets/logos/*-src.png
+portfolio/assets/logos/pdf-solutions.png
+portfolio/assets/logos/pdf-solutions.svg
+portfolio/assets/logos/progineer.png
+portfolio/assets/logos/uottawa.png
+portfolio/assets/profile.png
+portfolio/assets/profile-avatar.png
+portfolio/assets/og-image.webp
+projects/pulse-strike/assets/title-cosmos.png
+projects/pulse-strike/planet-palettes-preview.html
+
+# Kept on disk but not published: the repo only carries the live site
+# (portfolio/, projects/terra/, projects/lumen-well/).
+previews/
+hero-lab/
+projects/pulse-strike/
+projects/orbit/
+projects/aether-run/
+projects/mycelia/
+projects/muvlet-mockup/
+portfolio/material/
+portfolio/preview-*.html
+DESIGN.md
+PRODUCT.md
+.impeccable/
+
+# Keep local 4K hero master offline; site serves compressed hero.mp4
+portfolio/assets/hero/hero-source-4k.mp4

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="68%">
+      <stop offset="0" stop-color="#2d2417"/>
+      <stop offset=".42" stop-color="#0d0c09"/>
+      <stop offset="1" stop-color="#050504"/>
+    </radialGradient>
+    <radialGradient id="pearl" cx="34%" cy="27%" r="68%">
+      <stop offset="0" stop-color="#fffef8"/>
+      <stop offset=".3" stop-color="#ffe2a3"/>
+      <stop offset=".64" stop-color="#9ddbd4"/>
+      <stop offset="1" stop-color="#5d4929"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" x2="1">
+      <stop stop-color="#72552e"/>
+      <stop offset=".5" stop-color="#ffe1a2"/>
+      <stop offset="1" stop-color="#8b6838"/>
+    </linearGradient>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M54 0H0V54" fill="none" stroke="#efe0bd" stroke-opacity=".035"/>
+    </pattern>
+    <filter id="glow"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <g transform="translate(600 280)" fill="none">
+    <ellipse rx="255" ry="205" stroke="#d8ab62" stroke-opacity=".18"/>
+    <ellipse rx="180" ry="143" stroke="#bce9e2" stroke-opacity=".1"/>
+    <ellipse rx="90" ry="72" stroke="url(#gold)" stroke-width="2" stroke-opacity=".7" filter="url(#glow)"/>
+    <circle r="42" fill="url(#pearl)" stroke="#fff8e9" stroke-opacity=".8" filter="url(#glow)"/>
+    <path d="M-320 0H-94M94 0H320" stroke="url(#gold)" stroke-opacity=".7"/>
+  </g>
+  <text x="600" y="535" text-anchor="middle" fill="#f2eee3" font-family="Arial, sans-serif" font-size="68" font-weight="300" letter-spacing="5">LUMEN WELL</text>
+  <text x="600" y="580" text-anchor="middle" fill="#9d927e" font-family="monospace" font-size="12" letter-spacing="5">A PHYSICS STUDY IN LIGHT</text>
+</svg>

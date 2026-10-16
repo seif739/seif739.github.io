@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760" viewBox="0 0 760 760" fill="none">
+  <defs>
+    <radialGradient id="ocean" cx="0" cy="0" r="1" gradientTransform="translate(300 278) rotate(54) scale(282)">
+      <stop stop-color="#17485D"/><stop offset=".58" stop-color="#071B2A"/><stop offset="1" stop-color="#02070C"/>
+    </radialGradient>
+    <radialGradient id="pearl" cx="0" cy="0" r="1" gradientTransform="translate(449 271) rotate(125) scale(117)">
+      <stop stop-color="#FFFBEF"/><stop offset=".18" stop-color="#CDECF0" stop-opacity=".92"/><stop offset=".58" stop-color="#A88B71" stop-opacity=".36"/><stop offset="1" stop-color="#0D1820" stop-opacity=".2"/>
+    </radialGradient>
+    <linearGradient id="bridge" x1="135" y1="195" x2="623" y2="536" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7EC8DC"/><stop offset=".48" stop-color="#D7F3FB"/><stop offset="1" stop-color="#E2BC98"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <clipPath id="globeClip"><circle cx="330" cy="331" r="176"/></clipPath>
+  </defs>
+  <ellipse cx="380" cy="365" rx="278" ry="102" stroke="url(#bridge)" stroke-opacity=".28"/>
+  <ellipse cx="380" cy="365" rx="224" ry="76" stroke="url(#bridge)" stroke-opacity=".2"/>
+  <circle cx="330" cy="331" r="185" stroke="#7EC8DC" stroke-opacity=".22" stroke-width="12" filter="url(#soft)"/>
+  <circle cx="330" cy="331" r="176" fill="url(#ocean)" stroke="#BFEAF4" stroke-opacity=".62"/>
+  <g clip-path="url(#globeClip)" stroke="#80D1E6" stroke-opacity=".25">
+    <ellipse cx="330" cy="331" rx="150" ry="46"/><ellipse cx="330" cy="331" rx="164" ry="98"/>
+    <ellipse cx="330" cy="331" rx="68" ry="175"/><ellipse cx="330" cy="331" rx="126" ry="175"/>
+    <path d="M190 280c48-25 63 9 97-14 43-30 49 17 93 5 29-8 60-3 91 20M205 385c31-29 59-4 91-26 37-25 65 11 105-7 27-12 47-4 65 3"/>
+  </g>
+  <g fill="#D7F3FB">
+    <circle cx="245" cy="273" r="4"/><circle cx="355" cy="231" r="3"/><circle cx="404" cy="355" r="4"/><circle cx="278" cy="414" r="3"/>
+  </g>
+  <g stroke="#7EC8DC" stroke-opacity=".62"><circle cx="245" cy="273" r="17"/><circle cx="404" cy="355" r="23"/><circle cx="278" cy="414" r="13"/></g>
+  <path d="M486 199c65 54 91 119 92 200M499 520c48-32 82-72 102-121" stroke="#E2BC98" stroke-opacity=".42"/>
+  <ellipse cx="499" cy="424" rx="155" ry="47" stroke="#E2BC98" stroke-opacity=".54"/>
+  <ellipse cx="499" cy="424" rx="117" ry="34" stroke="#E2BC98" stroke-opacity=".34"/>
+  <ellipse cx="499" cy="430" rx="74" ry="20" fill="#03070B" fill-opacity=".72"/>
+  <ellipse cx="500" cy="383" rx="70" ry="20" fill="#000" fill-opacity=".48" filter="url(#soft)"/>
+  <circle cx="499" cy="318" r="78" fill="url(#pearl)" stroke="#FFF7DF" stroke-opacity=".86"/>
+  <circle cx="470" cy="287" r="11" fill="#FFFDF6" fill-opacity=".88"/>
+  <path d="M431 331c16 54 76 77 121 37" stroke="#BCE9E2" stroke-opacity=".48"/>
+  <path d="M344 551l-70 79M654 551l70 79" stroke="#E2BC98" stroke-opacity=".28"/>
+</svg>
