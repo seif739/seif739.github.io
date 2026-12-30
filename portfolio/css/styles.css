@@ -1522,12 +1522,109 @@ body.nav-open {
   color: #c3cfd8;
   line-height: 1.7;
 }
-.work-row + .work-row {
-  margin-top: 44px;
-  border-top: 1px solid var(--border);
-  padding-top: 44px;
+/* Project planets and their reverse faces */
+.work-heading, .work-controls:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
 }
-.work-row:nth-of-type(even) .work-preview { order: 1; }
+.work-heading .section__head { margin: 0; }
+.work-controls button, .work-back {
+  border: 1px solid rgba(var(--accent-rgb), .35);
+  border-radius: 30px;
+  background: transparent;
+  color: var(--accent-2);
+  cursor: pointer;
+  min-height: 44px;
+  font: 500 13px var(--font-body);
+}
+.work-controls button { width: 44px; font-size: 20px; }
+.work-controls button:disabled { opacity: .32; cursor: default; }
+.work-controls button:enabled:hover, .work-back:hover {
+  background: var(--accent-2);
+  color: var(--bg);
+}
+.work-count { color: var(--accent); font: 500 13px var(--font-mono); white-space: nowrap; }
+.work-gallery {
+  margin-top: 18px;
+  display: grid;
+  align-items: center;
+  perspective: 1600px;
+}
+.work-gallery > * { grid-area: 1 / 1; min-width: 0; }
+.work-track:not([hidden]) {
+  position: relative;
+  --step: min(49vw, 680px);
+  perspective: 1400px;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: calc(50% - var(--step) * .76);
+  cursor: grab;
+  user-select: none;
+}
+.work-track.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+.work-track[inert] { visibility: hidden; }
+.work-planet {
+  position: relative;
+  flex: 0 0 var(--step);
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 10px 0 24px;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+.work-planet img {
+  width: min(100%, 60svh, 570px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0 34px #439fdb33);
+}
+.work-track.is-dragging .work-planet { cursor: grabbing; }
+.work-planet:last-child img { filter: drop-shadow(0 0 38px #edbc6438); }
+.planet-title { font: 500 clamp(38px, 4vw, 64px)/1.1 var(--font-display); }
+.planet-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--accent-2);
+  font: 500 14px var(--font-body);
+}
+.planet-hint::after { content: "↻"; font-size: 19px; }
+.work-planet:hover .planet-hint { text-decoration: underline; text-underline-offset: 5px; }
+.work-row[hidden] { display: none; }
+.work-row { padding-block: 24px; row-gap: 20px; grid-template-columns: 1.25fr 1fr; }
+.work-back { grid-column: 1 / -1; justify-self: start; padding: 0 18px; }
+.work-back::before { content: "←"; margin-right: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-planet { transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .45s; }
+  .work-planet:not(.is-current) { transform: translateY(-3%) scale(.8); opacity: .74; }
+  .work-planet img { transition: transform .45s ease; }
+  .work-planet:hover img { transform: scale(1.04); }
+}
+@media (max-width: 760px) {
+  .work-heading { gap: 8px; }
+  .work-controls:not([hidden]) { gap: 6px; }
+  .work-heading .section__title { font-size: clamp(28px, 7vw, 40px); }
+  .work-count { font-size: 11px; }
+  .work-track:not([hidden]) { --step: 71vw; padding-inline: 5vw; }
+  .work-row { padding-top: 0; }
+  .work-planet:not(.is-current) .planet-title,
+  .work-planet:not(.is-current) .planet-hint { opacity: 0; }
+}
+@media (max-width: 440px) {
+  .work-heading { flex-wrap: wrap; }
+  .work-controls:not([hidden]) { margin-left: auto; }
+}
 .work-preview {
   display: block;
   position: relative;
@@ -1633,7 +1730,6 @@ body.nav-open {
 }
 @media (max-width: 760px) {
   .work-row, .bio, .feedback-grid { grid-template-columns: 1fr; gap: 24px; }
-  .work-row:nth-of-type(even) .work-preview { order: 0; }
   .feedback-grid figure { gap: 14px; }
   .bio img { max-width: 240px; }
   .nav__menu .nav__link { font-size: 16px; }

@@ -77,6 +77,159 @@
     }
   });
 
+  /* ---------- Horizontally scrolling project gallery ---------- */
+  function initGallery() {
+    const gallery = document.querySelector(".work-gallery");
+    if (!gallery) return;
+    const track = gallery.querySelector(".work-track");
+    const controls = document.querySelector(".work-controls");
+    const planets = Array.from(track.querySelectorAll(".work-planet"));
+    const backs = planets.map(planet => document.getElementById(planet.getAttribute("aria-controls")));
+    const [prev, next] = controls.querySelectorAll("button");
+    const count = controls.querySelector(".work-count");
+    const last = planets.length - 1;
+    const format = n => String(n).padStart(2, "0");
+    let current = -1;
+    let opened = -1;
+    let gesture;
+    let flipping = false;
+
+    function update(index) {
+      if (index === current) return;
+      current = index;
+      count.textContent = format(index + 1) + " / " + format(last + 1);
+      prev.disabled = index === 0;
+      next.disabled = index === last;
+      planets.forEach((planet, i) => planet.classList.toggle("is-current", i === index));
+    }
+
+    function go(index, instant = false) {
+      index = Math.max(0, Math.min(index, last));
+      const planet = planets[index];
+      const left = planet.offsetLeft - track.offsetLeft + (planet.offsetWidth - track.clientWidth) / 2;
+      track.scrollTo({ left, behavior: instant || reducedMotion.matches ? "instant" : "smooth" });
+      update(index);
+    }
+
+    // A flip swaps faces only when the outgoing face is edge-on.
+    async function flip(index, show) {
+      if (flipping) return;
+      flipping = true;
+      const planet = planets[index];
+      const back = backs[index];
+      const close = back.querySelector(".work-back");
+      const leaving = show ? planet : back;
+      const entering = show ? back : planet;
+      const animate = !reducedMotion.matches && !!leaving.animate;
+      if (animate) {
+        await leaving.animate([{ rotate: "y 0deg" }, { rotate: "y 90deg" }],
+          { duration: 210, easing: "ease-in" }).finished;
+      }
+      opened = show ? index : -1;
+      track.inert = show;
+      back.hidden = !show;
+      controls.hidden = show;
+      planet.setAttribute("aria-expanded", String(show));
+      go(index, true);
+      if (!show) {
+        back.querySelector("video").pause();
+        back.querySelector("details").open = false;
+      }
+      const target = show ? close : planet;
+      target.focus({ preventScroll: true });
+      const rect = target.getBoundingClientRect();
+      if (rect.top < 80 || rect.top > innerHeight - 50) {
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+      window.ScrollTrigger?.refresh();
+      if (animate) {
+        await entering.animate([{ rotate: "y -90deg" }, { rotate: "y 0deg" }],
+          { duration: 290, easing: "ease-out" }).finished;
+      }
+      flipping = false;
+    }
+
+    planets.forEach((planet, index) => {
+      const back = backs[index];
+      const close = back.querySelector(".work-back");
+      back.hidden = true;
+      close.hidden = false;
+      close.addEventListener("click", () => flip(index, false));
+      planet.addEventListener("click", () => flip(index, true));
+      planet.addEventListener("focus", () => {
+        if (index !== current) go(index);
+      });
+    });
+    track.hidden = controls.hidden = false;
+    update(0);
+    prev.addEventListener("click", () => go(current - 1));
+    next.addEventListener("click", () => go(current + 1));
+    gallery.addEventListener("keydown", e => {
+      if (opened !== -1) {
+        if (e.key === "Escape") flip(opened, false);
+        return;
+      }
+      const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[e.key];
+      if (target === undefined) return;
+      e.preventDefault();
+      go(target);
+      planets[current].focus({ preventScroll: true });
+    });
+    track.addEventListener("scroll", () => {
+      const range = track.scrollWidth - track.clientWidth;
+      if (opened === -1 && range) {
+        const progress = Math.max(0, Math.min(1, track.scrollLeft / range));
+        update(Math.round(progress * last));
+      }
+    }, { passive: true });
+
+    // Touch and trackpad use native horizontal scroll with snap points.
+    // A mouse wheel advances one project and releases page scroll at either end.
+    let lastWheel = -Infinity;
+    track.addEventListener("wheel", e => {
+      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      if (Math.abs(e.deltaY) < 1) return;
+      const target = current + Math.sign(e.deltaY);
+      if (e.timeStamp - lastWheel < 380) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (target < 0 || target > last) return;
+      e.preventDefault();
+      e.stopPropagation();
+      lastWheel = e.timeStamp;
+      go(target);
+    }, { passive: false });
+
+    track.addEventListener("mousedown", e => e.preventDefault());
+    track.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      gesture = { x: e.clientX, left: track.scrollLeft };
+    });
+    track.addEventListener("pointermove", e => {
+      if (!gesture || !e.buttons) return;
+      const dx = e.clientX - gesture.x;
+      if (Math.abs(dx) < 5 && !track.hasPointerCapture(e.pointerId)) return;
+      track.setPointerCapture(e.pointerId);
+      track.classList.add("is-dragging");
+      track.scrollLeft = gesture.left - dx;
+    });
+    function release(e) {
+      if (!gesture) return;
+      const dx = e.clientX - gesture.x;
+      const start = gesture.left;
+      gesture = null;
+      if (!track.classList.contains("is-dragging")) return;
+      track.classList.remove("is-dragging");
+      const range = track.scrollWidth - track.clientWidth;
+      go(Math.round(start / range * last) - (Math.abs(dx) > 42 ? Math.sign(dx) : 0));
+    }
+    track.addEventListener("pointerup", release);
+    track.addEventListener("pointercancel", release);
+  }
+  initGallery();
+
   /* ---------- Footer year ---------- */
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
