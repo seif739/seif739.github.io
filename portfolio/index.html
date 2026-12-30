@@ -88,7 +88,7 @@
   <link rel="icon" href="assets/favicon.svg?v=20260822e" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon.png?v=20260822e" type="image/png" sizes="180x180" />
   <link rel="apple-touch-icon" href="assets/favicon.png?v=20260822e" />
-  <link rel="stylesheet" href="css/styles.css?v=20261230structure4" />
+  <link rel="stylesheet" href="css/styles.css?v=20261230video1" />
   <link rel="stylesheet" href="css/motion.css?v=20261016clean1" />
   <link rel="stylesheet" href="css/hero-horizon.css?v=20261003horizon14" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css" />
@@ -266,21 +266,16 @@
           <h2 class="section__title" data-i18n="projects.title">Selected work</h2>
         </div>
         <article class="work-row">
-          <a class="work-preview" href="../projects/terra/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.terraAction">
-            <div class="terra-cover" aria-hidden="true">
-              <span class="terra-cover__horizon"></span>
-              <span class="terra-cover__orbit terra-cover__orbit--one"></span>
-              <span class="terra-cover__orbit terra-cover__orbit--two"></span>
-              <span class="terra-cover__globe">
-                <span class="terra-cover__atmosphere"></span>
-                <span class="terra-cover__surface"></span>
-                <span class="terra-cover__event terra-cover__event--one"></span>
-                <span class="terra-cover__event terra-cover__event--two"></span>
-                <span class="terra-cover__event terra-cover__event--three"></span>
-              </span>
-              <span class="terra-cover__glint"></span>
-            </div>
-          </a>
+          <div class="work-preview">
+            <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.terraAction">
+              <video muted loop playsinline preload="none" aria-hidden="true"
+                poster="assets/recordings/terra.webp" src="assets/recordings/terra.mp4"></video>
+            </a>
+            <button class="preview-toggle" type="button" hidden>
+              <span data-i18n="projects.playPreview">Play preview</span>
+              <span data-i18n="projects.pausePreview">Pause preview</span>
+            </button>
+          </div>
           <div class="work-copy">
             <p class="work-category" data-i18n="projects.terraKicker">Data visualization</p>
             <h3>Terra</h3>
@@ -298,16 +293,16 @@
         </article>
 
         <article class="work-row">
-          <a class="work-preview" href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.lumenAction">
-            <div class="lumen-cover" aria-hidden="true">
-              <span class="lumen-cover__grid"></span>
-              <span class="lumen-cover__well lumen-cover__well--outer"></span>
-              <span class="lumen-cover__well lumen-cover__well--inner"></span>
-              <span class="lumen-cover__bridge"></span>
-              <span class="lumen-cover__pearl"></span>
-              <span class="lumen-cover__sheen"></span>
-            </div>
-          </a>
+          <div class="work-preview">
+            <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.lumenAction">
+              <video muted loop playsinline preload="none" aria-hidden="true"
+                poster="assets/recordings/lumen-well.webp" src="assets/recordings/lumen-well.mp4"></video>
+            </a>
+            <button class="preview-toggle" type="button" hidden>
+              <span data-i18n="projects.playPreview">Play preview</span>
+              <span data-i18n="projects.pausePreview">Pause preview</span>
+            </button>
+          </div>
           <div class="work-copy">
             <p class="work-category" data-i18n="projects.lumenKicker">Physics puzzle</p>
             <h3>Lumen Well</h3>
@@ -617,9 +612,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js" defer></script>
-  <script src="js/i18n.js?v=20261230structure4" defer></script>
+  <script src="js/i18n.js?v=20261230video1" defer></script>
   <script src="js/site-intro.js?v=20261005perf2" defer></script>
-  <script src="js/main.js?v=20261230structure4" defer></script>
+  <script src="js/main.js?v=20261230video1" defer></script>
   <script src="js/scroll-cinematic.js?v=20261230structure4" defer></script>
   <script type="module" src="js/hero-text.js?v=20261005perf2"></script>
   <script type="module" src="js/hero-scene.js?v=20261005perf2"></script>

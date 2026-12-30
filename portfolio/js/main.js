@@ -38,6 +38,45 @@
     document.querySelectorAll("main > section, .footer").forEach((el) => offscreenObserver.observe(el));
   }
 
+  /* ---------- Project recordings ---------- */
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll(".work-preview").forEach((preview) => {
+    const video = preview.querySelector("video");
+    const toggle = preview.querySelector(".preview-toggle");
+    let visible = !("IntersectionObserver" in window);
+    let enabled = !reducedMotion.matches;
+
+    function syncPlayback() {
+      if (enabled && visible && !document.hidden) {
+        // Browsers can block autoplay. Leave the play button available.
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    }
+
+    toggle.hidden = false;
+    video.addEventListener("playing", () => toggle.classList.add("is-playing"));
+    video.addEventListener("pause", () => toggle.classList.remove("is-playing"));
+    toggle.addEventListener("click", () => {
+      enabled = video.paused;
+      syncPlayback();
+    });
+    reducedMotion.addEventListener("change", () => {
+      enabled = !reducedMotion.matches;
+      syncPlayback();
+    });
+    document.addEventListener("visibilitychange", syncPlayback);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncPlayback();
+      }).observe(preview);
+    } else {
+      syncPlayback();
+    }
+  });
+
   /* ---------- Footer year ---------- */
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
