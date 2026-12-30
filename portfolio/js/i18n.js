@@ -54,6 +54,15 @@
         graphics: "Interactive graphics",
         tools: "Development tools"
       },
+      obs: {
+        title: "The Observatory", hole: "Black hole", giant: "Gas giant", rings: "Ice rings",
+        holeTip: "Drag the black hole to bend the light around it.",
+        giantTip: "Drag across the clouds to stir a storm.",
+        ringsTip: "Drag through the rings to send a ripple across the ice.",
+        prev: "Previous experiment", next: "Next experiment", flip: "Flip",
+        pause: "Pause", resume: "Resume", reset: "Reset",
+        help: "Swipe between worlds or use the arrow keys. Space flips the view. Enter triggers the effect.",
+      },
       experience: {
         title: "Experience & education",
         job1Date: "May – Sep 2026",
@@ -173,6 +182,15 @@
         data: "Données et automatisation",
         graphics: "Graphisme interactif",
         tools: "Outils de développement"
+      },
+      obs: {
+        title: "L’Observatoire", hole: "Trou noir", giant: "Géante gazeuse", rings: "Anneaux de glace",
+        holeTip: "Déplacez le trou noir pour dévier la lumière.",
+        giantTip: "Glissez sur les nuages pour créer une tempête.",
+        ringsTip: "Glissez sur les anneaux pour faire onduler la glace.",
+        prev: "Expérience précédente", next: "Expérience suivante", flip: "Retourner",
+        pause: "Pause", resume: "Reprendre", reset: "Réinitialiser",
+        help: "Balayez ou utilisez les flèches pour changer de monde. Espace retourne la vue. Entrée déclenche l’effet.",
       },
       experience: {
         title: "Expérience et formation",
