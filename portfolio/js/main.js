@@ -38,6 +38,11 @@
     document.querySelectorAll("main > section, .footer").forEach((el) => offscreenObserver.observe(el));
   }
 
+  // Keep keyboard focus visible without painting a ring on pointer clicks
+  // or the programmatic focus restored after the portal animation.
+  document.addEventListener("pointerdown", () => document.documentElement.classList.add("pointer-focus"), true);
+  document.addEventListener("keydown", () => document.documentElement.classList.remove("pointer-focus"), true);
+
   /* ---------- Project recordings ---------- */
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   document.querySelectorAll(".work-preview").forEach((preview) => {
@@ -85,30 +90,92 @@
     const controls = document.querySelector(".work-controls");
     const planets = Array.from(track.querySelectorAll(".work-planet"));
     const backs = planets.map(planet => document.getElementById(planet.getAttribute("aria-controls")));
-    const [prev, next] = controls.querySelectorAll("button");
+    const section = gallery.closest("section");
+    const stage = gallery.closest(".work-stage");
+    const header = document.getElementById("nav");
     const count = controls.querySelector(".work-count");
     const last = planets.length - 1;
+    const clamp = value => Math.max(0, Math.min(1, value));
     const format = n => String(n).padStart(2, "0");
     let current = -1;
     let opened = -1;
     let gesture;
     let transition = null;
+    let travel = 0;
+    let range = 0;
+    let position = 0;
+    let frame = 0;
+    let previous = 0;
 
-    function update(index) {
-      if (index === current) return;
-      current = index;
-      count.textContent = format(index + 1) + " / " + format(last + 1);
-      prev.disabled = index === 0;
-      next.disabled = index === last;
-      planets.forEach((planet, i) => planet.classList.toggle("is-current", i === index));
+    function paint(progress) {
+      position = progress;
+      track.scrollLeft = progress * range;
+      const active = Math.round(progress * last);
+      if (active !== current) {
+        current = active;
+        count.textContent = format(current + 1) + " / " + format(last + 1);
+      }
+      planets.forEach((planet, i) => {
+        const weight = clamp(1 - Math.abs(i - progress * last));
+        planet.style.setProperty("--planet-scale", .8 + .2 * weight);
+        planet.style.setProperty("--planet-opacity", .7 + .3 * weight);
+        planet.style.setProperty("--label-opacity", clamp((weight - .49) * 4));
+      });
     }
 
-    function go(index, instant = false) {
-      index = Math.max(0, Math.min(index, last));
-      const planet = planets[index];
-      const left = planet.offsetLeft - track.offsetLeft + (planet.offsetWidth - track.clientWidth) / 2;
-      track.scrollTo({ left, behavior: instant || reducedMotion.matches ? "instant" : "smooth" });
-      update(index);
+    function measure() {
+      range = track.scrollWidth - track.clientWidth;
+      section.classList.toggle("has-travel", !reducedMotion.matches && range > 0 &&
+        opened === -1 && stage.offsetHeight <= innerHeight - header.offsetHeight + 2);
+      travel = section.offsetHeight - stage.offsetHeight;
+      paint(travel ? clamp(distance() / travel) : position);
+    }
+
+    // Only the distance travelled while the stage is pinned moves the planets.
+    // Keep the page's normal scroll physics on approach and at both exits.
+    function distance() {
+      return header.offsetHeight - section.getBoundingClientRect().top;
+    }
+    function glide(now) {
+      frame = 0;
+      if (opened !== -1 || !travel) return;
+      const delta = distance();
+      const target = clamp(delta / travel);
+      const dt = previous ? now - previous : 16;
+      const next = position + (target - position) * (1 - Math.exp(-dt / 74));
+      if (Math.abs(next - target) < .001) {
+        if (target !== position) paint(target);
+        previous = 0;
+      } else {
+        paint(next);
+        previous = now;
+        frame = requestAnimationFrame(glide);
+      }
+    }
+    function followPage() {
+      if (!frame && travel && opened === -1) frame = requestAnimationFrame(glide);
+    }
+    function scrollPage(top, instant) {
+      if (window.__lenis) window.__lenis.scrollTo(top, { immediate: instant, duration: .62 });
+      else window.scrollTo({ top, behavior: instant ? "instant" : "smooth" });
+    }
+    function go(index) {
+      const progress = clamp(index / last);
+      if (travel) scrollPage(window.scrollY - distance() + progress * travel, false);
+      else paint(progress);
+    }
+
+    // Remove the pinned distance while reading a project. Offset the page by
+    // the same amount so changing views doesn't shift the visible section.
+    function setPanel(index, visible) {
+      const before = stage.getBoundingClientRect().top;
+      const origin = position;
+      opened = visible ? index : -1;
+      backs[index].hidden = !visible;
+      measure();
+      if (!visible) paint(origin);
+      const shift = section.getBoundingClientRect().top - before + position * travel;
+      if (Math.abs(shift) > .5) scrollPage(window.scrollY + shift, true);
     }
 
     // Sample a single path for the planet and the recording. Both follow the
@@ -205,21 +272,18 @@
       const image = planet.querySelector("img");
       const start = image.getBoundingClientRect();
       const opacity = Number(getComputedStyle(planet).opacity);
-      opened = index;
-      panel.hidden = false;
+      if (show) setPanel(index, true);
       track.inert = controls.inert = true;
       gallery.classList.add("is-diving");
       planet.setAttribute("aria-expanded", "true");
 
       function finish(visible) {
-        opened = visible ? index : -1;
         track.inert = controls.inert = visible;
-        panel.hidden = !visible;
         planet.setAttribute("aria-expanded", String(visible));
         gallery.classList.remove("is-diving");
         transition?.clear();
         transition = null;
-        go(index, true);
+        if (!visible) setPanel(index, false);
         if (!visible) {
           panel.querySelector("video").pause();
           panel.querySelector("details").open = false;
@@ -263,13 +327,14 @@
       close.addEventListener("click", () => showProject(index, false));
       planet.addEventListener("click", () => showProject(index, true));
       planet.addEventListener("focus", () => {
-        if (index !== current) go(index);
+        if (index !== current && opened === -1) go(index);
       });
     });
     track.hidden = controls.hidden = false;
-    update(0);
-    prev.addEventListener("click", () => go(current - 1));
-    next.addEventListener("click", () => go(current + 1));
+    measure();
+    new ResizeObserver(measure).observe(stage);
+    reducedMotion.addEventListener("change", measure);
+    window.addEventListener("scroll", followPage, { passive: true });
     gallery.addEventListener("keydown", e => {
       if (opened !== -1) {
         if (e.key === "Escape") showProject(opened, false);
@@ -278,61 +343,49 @@
       const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[e.key];
       if (target === undefined) return;
       e.preventDefault();
-      go(target);
-      planets[current].focus({ preventScroll: true });
+      planets[Math.max(0, Math.min(last, target))].focus({ preventScroll: true });
     });
-    track.addEventListener("scroll", () => {
-      const range = track.scrollWidth - track.clientWidth;
-      if (opened === -1 && range) {
-        const progress = Math.max(0, Math.min(1, track.scrollLeft / range));
-        update(Math.round(progress * last));
-      }
-    }, { passive: true });
 
-    // Touch and trackpad use native horizontal scroll with snap points.
-    // A mouse wheel advances one project and releases page scroll at either end.
-    let lastWheel = -Infinity;
+    function inView() {
+      const rect = (travel ? stage : track).getBoundingClientRect();
+      return rect.top >= header.offsetHeight - 2 && rect.bottom <= innerHeight + 2;
+    }
+    function moveTo(progress) {
+      if (travel) scrollPage(window.scrollY - distance() + clamp(progress) * travel, true);
+      else paint(clamp(progress));
+    }
     track.addEventListener("wheel", e => {
-      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-      if (Math.abs(e.deltaY) < 1) return;
-      const target = current + Math.sign(e.deltaY);
-      if (e.timeStamp - lastWheel < 380) {
-        e.preventDefault();
-        e.stopPropagation();
-        return;
-      }
-      if (target < 0 || target > last) return;
+      if (e.ctrlKey || !inView() || (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY))) return;
       e.preventDefault();
       e.stopPropagation();
-      lastWheel = e.timeStamp;
-      go(target);
+      const delta = (e.deltaX || e.deltaY) * (e.deltaMode === 1 ? 16 : 1);
+      moveTo((travel ? distance() / travel : position) + delta / range);
     }, { passive: false });
 
     track.addEventListener("mousedown", e => e.preventDefault());
     track.addEventListener("pointerdown", e => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      gesture = { x: e.clientX, left: track.scrollLeft };
+      if (!e.isPrimary || e.button !== 0 || !inView()) return;
+      gesture = { x: e.clientX, start: position, dragging: false };
     });
     track.addEventListener("pointermove", e => {
-      if (!gesture || !e.buttons) return;
+      if (!gesture || !e.isPrimary || !e.buttons) return;
       const dx = e.clientX - gesture.x;
-      if (Math.abs(dx) < 5 && !track.hasPointerCapture(e.pointerId)) return;
+      if (!gesture.dragging && Math.abs(dx) < 5) return;
+      gesture.dragging = true;
       track.setPointerCapture(e.pointerId);
       track.classList.add("is-dragging");
-      track.scrollLeft = gesture.left - dx;
+      moveTo(gesture.start - dx / range);
     });
-    function release(e) {
-      if (!gesture) return;
-      const dx = e.clientX - gesture.x;
-      const start = gesture.left;
+    function release() {
       gesture = null;
-      if (!track.classList.contains("is-dragging")) return;
       track.classList.remove("is-dragging");
-      const range = track.scrollWidth - track.clientWidth;
-      go(Math.round(start / range * last) - (Math.abs(dx) > 42 ? Math.sign(dx) : 0));
     }
     track.addEventListener("pointerup", release);
     track.addEventListener("pointercancel", release);
+    track.addEventListener("lostpointercapture", e => {
+      // Touch transfers implicit capture from the planet to the track.
+      if (e.target === track) release();
+    });
   }
   initGallery();
 
