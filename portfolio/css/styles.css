@@ -1522,7 +1522,7 @@ body.nav-open {
   color: #c3cfd8;
   line-height: 1.7;
 }
-/* Project planets and their reverse faces */
+/* Horizontal gallery and project portals */
 .work-heading, .work-controls:not([hidden]) {
   display: flex;
   justify-content: space-between;
@@ -1550,13 +1550,14 @@ body.nav-open {
   margin-top: 18px;
   display: grid;
   align-items: center;
-  perspective: 1600px;
+  position: relative;
+  overflow-x: clip;
+  overflow-anchor: none;
 }
 .work-gallery > * { grid-area: 1 / 1; min-width: 0; }
 .work-track:not([hidden]) {
   position: relative;
   --step: min(49vw, 680px);
-  perspective: 1400px;
   display: flex;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -1567,7 +1568,22 @@ body.nav-open {
   user-select: none;
 }
 .work-track.is-dragging { scroll-snap-type: none; cursor: grabbing; }
-.work-track[inert] { visibility: hidden; }
+.work-track { align-self: start; }
+.work-controls { transition: opacity .24s ease; }
+.work-controls[inert] { opacity: 0; }
+.work-gallery:not(.is-diving) .work-track[inert] { visibility: hidden; }
+.work-gallery.is-diving .work-row { position: relative; pointer-events: none; }
+.work-orbit {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0 34px #439fdb33);
+}
+.work-orbit[src$="pearl.webp"] { filter: drop-shadow(0 0 38px #edbc6438); }
+@media (prefers-reduced-motion: reduce) {
+  .work-controls { transition: none; }
+}
 .work-planet {
   position: relative;
   flex: 0 0 var(--step);
@@ -1599,7 +1615,7 @@ body.nav-open {
   color: var(--accent-2);
   font: 500 14px var(--font-body);
 }
-.planet-hint::after { content: "↻"; font-size: 19px; }
+.planet-hint::after { content: "→"; font-size: 19px; }
 .work-planet:hover .planet-hint { text-decoration: underline; text-underline-offset: 5px; }
 .work-row[hidden] { display: none; }
 .work-row { padding-block: 24px; row-gap: 20px; grid-template-columns: 1.25fr 1fr; }

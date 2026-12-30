@@ -92,7 +92,7 @@
     let current = -1;
     let opened = -1;
     let gesture;
-    let flipping = false;
+    let transition = null;
 
     function update(index) {
       if (index === current) return;
@@ -111,42 +111,148 @@
       update(index);
     }
 
-    // A flip swaps faces only when the outgoing face is edge-on.
-    async function flip(index, show) {
-      if (flipping) return;
-      flipping = true;
+    // Sample a single path for the planet and the recording. Both follow the
+    // same center and diameter until the circular window opens into the card.
+    function portal(index, panel, start, opacity) {
+      const image = planets[index].querySelector("img");
+      const preview = panel.querySelector(".work-preview");
+      const bounds = gallery.getBoundingClientRect();
+      const end = preview.getBoundingClientRect();
+      const x = start.left + start.width / 2;
+      const y = start.top + start.height / 2;
+      const endX = end.left + end.width / 2;
+      const endY = end.top + end.height / 2;
+      // The rendered planets have a transparent atmospheric margin.
+      const diameter = start.width * .85;
+      const peak = Math.min(bounds.width * .95, bounds.height * .93, diameter * 1.62);
+      const orbit = image.cloneNode();
+      orbit.className = "work-orbit";
+      orbit.style.cssText = `left:${x - bounds.left - start.width/2}px;top:${y - bounds.top - start.height/2}px;width:${start.width}px`;
+      gallery.append(orbit);
+      image.style.visibility = "hidden";
+      const mix = (a, b, t) => a + (b - a) * t;
+      const ease = (t, from, to) => {
+        const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
+        return u * u * (3 - 2 * u);
+      };
+      const sphere = [], windowFrames = [];
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60;
+        const dive = ease(t, 0, .56);
+        const settle = ease(t, .30, .93);
+        const reveal = ease(t, .26, .59);
+        const shape = ease(t, .46, .93);
+        const cx = mix(mix(x, bounds.left + bounds.width / 2, dive), endX, settle);
+        const cy = mix(mix(y, bounds.top + bounds.height * .49, dive), endY, settle);
+        const size = mix(diameter, peak, dive);
+        sphere.push({
+          transform: `translate(${cx-x}px,${cy-y}px) scale(${size/diameter})`,
+          opacity: (1 - reveal) * mix(opacity, 1, dive)
+        });
+        // Uniform scaling keeps the recording undistorted as its sides emerge.
+        const scale = mix(size / end.height, 1, shape);
+        const inset = (end.width - end.height) * .5 * (1 - shape);
+        const radius = mix(end.height / 2, 8, shape);
+        windowFrames.push({
+          transform: `translate(${cx-endX}px,${cy-endY}px) scale(${scale})`,
+          clipPath: `inset(0px ${inset}px round ${radius}px)`,
+          opacity: reveal
+        });
+      }
+      const timing = { duration: 1300, fill: "both" };
+      const details = [...panel.querySelectorAll(".work-copy > *"),
+        panel.querySelector(".work-back"), panel.querySelector(".preview-toggle")];
+      const animations = [
+        orbit.animate(sphere, timing),
+        preview.animate(windowFrames, timing),
+        preview.querySelector("video").animate([
+          { transform: "scale(1.24)" },
+          { transform: "scale(1.24)", offset: .46, easing: "ease-in-out" },
+          { transform: "scale(1)" }
+        ], timing),
+        track.animate([{ opacity: 1 }, { opacity: 0, offset: .28 }, { opacity: 0 }], timing),
+        ...details.map((el, i) => {
+          const delay = .07 * i / details.length;
+          return el.animate([
+            { opacity: 0, transform: "translateY(12px)" },
+            { opacity: 0, transform: "translateY(12px)", offset: .74 + delay, easing: "ease-out" },
+            { opacity: 1, transform: "translateY(0)", offset: .93 + delay },
+            { opacity: 1, transform: "translateY(0)" }
+          ], timing);
+        })
+      ];
+      return {
+        animations,
+        clear() {
+          animations.forEach(animation => animation.cancel());
+          orbit.remove();
+          image.style.visibility = "";
+        }
+      };
+    }
+
+    function showProject(index, show) {
       const planet = planets[index];
-      const back = backs[index];
-      const close = back.querySelector(".work-back");
-      const leaving = show ? planet : back;
-      const entering = show ? back : planet;
-      const animate = !reducedMotion.matches && !!leaving.animate;
-      if (animate) {
-        await leaving.animate([{ rotate: "y 0deg" }, { rotate: "y 90deg" }],
-          { duration: 210, easing: "ease-in" }).finished;
+      const panel = backs[index];
+      const close = panel.querySelector(".work-back");
+      if (transition) {
+        if (transition.show !== show) {
+          transition.show = show;
+          transition.animations.forEach(animation => animation.reverse());
+        }
+        return;
       }
-      opened = show ? index : -1;
-      track.inert = show;
-      back.hidden = !show;
-      controls.hidden = show;
-      planet.setAttribute("aria-expanded", String(show));
-      go(index, true);
-      if (!show) {
-        back.querySelector("video").pause();
-        back.querySelector("details").open = false;
+      const image = planet.querySelector("img");
+      const start = image.getBoundingClientRect();
+      const opacity = Number(getComputedStyle(planet).opacity);
+      opened = index;
+      panel.hidden = false;
+      track.inert = controls.inert = true;
+      gallery.classList.add("is-diving");
+      planet.setAttribute("aria-expanded", "true");
+
+      function finish(visible) {
+        opened = visible ? index : -1;
+        track.inert = controls.inert = visible;
+        panel.hidden = !visible;
+        planet.setAttribute("aria-expanded", String(visible));
+        gallery.classList.remove("is-diving");
+        transition?.clear();
+        transition = null;
+        go(index, true);
+        if (!visible) {
+          panel.querySelector("video").pause();
+          panel.querySelector("details").open = false;
+        }
+        const target = visible ? close : planet;
+        target.focus({ preventScroll: true });
+        const rect = target.getBoundingClientRect();
+        if (rect.bottom < 80 || rect.top > innerHeight - 50) {
+          target.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "instant" : "smooth" });
+        }
+        window.ScrollTrigger?.refresh();
       }
-      const target = show ? close : planet;
-      target.focus({ preventScroll: true });
-      const rect = target.getBoundingClientRect();
-      if (rect.top < 80 || rect.top > innerHeight - 50) {
-        target.scrollIntoView({ block: "center", behavior: "instant" });
+
+      if (reducedMotion.matches || !image.animate || !start.width) {
+        finish(show);
+        return;
       }
-      window.ScrollTrigger?.refresh();
-      if (animate) {
-        await entering.animate([{ rotate: "y -90deg" }, { rotate: "y 0deg" }],
-          { duration: 290, easing: "ease-out" }).finished;
-      }
-      flipping = false;
+      transition = portal(index, panel, start, opacity);
+      transition.show = show;
+      if (!show) transition.animations.forEach(animation => animation.reverse());
+      const skip = () => transition.animations.forEach(animation => animation.finish());
+      const escape = event => {
+        if (event.key === "Escape" && transition.show) showProject(index, false);
+      };
+      document.addEventListener("keydown", escape);
+      window.addEventListener("resize", skip);
+      reducedMotion.addEventListener("change", skip);
+      transition.animations[0].onfinish = () => {
+        document.removeEventListener("keydown", escape);
+        window.removeEventListener("resize", skip);
+        reducedMotion.removeEventListener("change", skip);
+        finish(transition.show);
+      };
     }
 
     planets.forEach((planet, index) => {
@@ -154,8 +260,8 @@
       const close = back.querySelector(".work-back");
       back.hidden = true;
       close.hidden = false;
-      close.addEventListener("click", () => flip(index, false));
-      planet.addEventListener("click", () => flip(index, true));
+      close.addEventListener("click", () => showProject(index, false));
+      planet.addEventListener("click", () => showProject(index, true));
       planet.addEventListener("focus", () => {
         if (index !== current) go(index);
       });
@@ -166,7 +272,7 @@
     next.addEventListener("click", () => go(current + 1));
     gallery.addEventListener("keydown", e => {
       if (opened !== -1) {
-        if (e.key === "Escape") flip(opened, false);
+        if (e.key === "Escape") showProject(opened, false);
         return;
       }
       const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[e.key];
