@@ -23,7 +23,7 @@ html.site-intro-pending {
   overflow: hidden;
 }
 /* Keep the underlying page measurable without painting its filters while covered. */
-html.site-intro-pending:not(.site-intro-active) body > :not(.site-intro) {
+html.site-intro-pending body > :not(.site-intro) {
   visibility: hidden;
 }
 html.site-intro-pending .site-intro {
@@ -31,7 +31,7 @@ html.site-intro-pending .site-intro {
   --shift: 640ms;
   --turn: calc(var(--draw) + var(--shift));
   --sweep: 820ms cubic-bezier(.58, 0, .18, 1) var(--turn) both;
-  --size: 5;
+  --size: 7.2;
   display: grid;
   overflow: hidden;
   pointer-events: auto;
@@ -46,7 +46,8 @@ html.site-intro-pending .site-intro {
 }
 .site-intro__identity {
   position: relative;
-  padding-left: 1.12em;
+  --initial: .62em;
+  padding-left: var(--initial);
   font: 500 min(10vw, 11vh, 7rem)/1.2 var(--font-body);
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -55,18 +56,17 @@ html.site-intro-pending .site-intro {
 /* Track and wipe share the same width and travel exactly one name length. */
 .site-intro__track {
   position: absolute;
-  inset: 0 0 0 1.12em;
+  inset: 0 0 0 var(--initial);
   animation: intro-right var(--shift) var(--draw) var(--ease-fluid) backwards,
              intro-reveal var(--sweep);
-  animation-fill-mode: backwards, forwards;
 }
 .site-intro__mark {
   display: block;
   position: absolute;
   right: 100%;
-  top: 0;
-  width: 1.12em;
-  height: 1.2em;
+  top: .16em;
+  width: var(--initial);
+  height: .81em;
   animation: intro-shrink var(--shift) var(--draw) var(--ease-fluid) both;
 }
 .site-intro__mark path {
@@ -83,7 +83,7 @@ html.site-intro-pending .site-intro {
   animation: intro-counter var(--sweep);
 }
 @media (max-aspect-ratio: 3/4) {
-  html.site-intro-pending .site-intro { --size: 6.5; }
+  html.site-intro-pending .site-intro { --size: 9.3; }
 }
 @keyframes intro-draw {
   from { stroke-dashoffset: 1.005; }
@@ -100,8 +100,8 @@ html.site-intro-pending .site-intro {
   to { opacity: 1; }
 }
 @keyframes intro-right {
-  from { transform: translateX(50%); }
-  to { transform: translateX(100%); }
+  from { translate: -50% 0; }
+  to { translate: 0 0; }
 }
 @keyframes intro-reveal {
   from { transform: translateX(100%); }
@@ -116,6 +116,18 @@ html.site-intro-pending .site-intro {
 }
 @media (prefers-reduced-motion: reduce) {
   .site-intro { display: none !important; }
+}
+
+/* Fade to the page base color, then bring in the existing ambient backdrop. */
+html.site-intro-pending .bg-ambient {
+  opacity: 0;
+  transition: none;
+}
+html.hero-launch-active .bg-ambient::before,
+html.hero-launch-active .sheen-overlay::before,
+html.hero-launch-active .sheen-overlay::after {
+  animation: none;
+  will-change: auto;
 }
 
 /* ---------- Ambient drift (transform-only, no blur) ---------- */

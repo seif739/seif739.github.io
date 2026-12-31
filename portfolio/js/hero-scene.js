@@ -173,15 +173,6 @@ function spring(s, target, dt, k = 140, c = 16) {
   s.x += s.v * dt;
 }
 
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 /* Launch gate: main.js adds .is-playing once the site intro has finished. */
 function whenLaunched(cb) {
   if (!launch || launch.classList.contains("is-playing")) { cb(); return; }
@@ -200,7 +191,6 @@ function revealWithoutScene() {
 
 async function init() {
   if (!card || !canvas) return;
-  if (!hasWebGL()) { revealWithoutScene(); return; }
 
   let THREE;
   try {
