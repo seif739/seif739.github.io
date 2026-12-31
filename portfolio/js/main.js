@@ -43,44 +43,7 @@
   document.addEventListener("pointerdown", () => document.documentElement.classList.add("pointer-focus"), true);
   document.addEventListener("keydown", () => document.documentElement.classList.remove("pointer-focus"), true);
 
-  /* ---------- Project recordings ---------- */
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  document.querySelectorAll(".work-preview").forEach((preview) => {
-    const video = preview.querySelector("video");
-    const toggle = preview.querySelector(".preview-toggle");
-    let visible = !("IntersectionObserver" in window);
-    let enabled = !reducedMotion.matches;
-
-    function syncPlayback() {
-      if (enabled && visible && !document.hidden) {
-        // Browsers can block autoplay. Leave the play button available.
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-      }
-    }
-
-    toggle.hidden = false;
-    video.addEventListener("playing", () => toggle.classList.add("is-playing"));
-    video.addEventListener("pause", () => toggle.classList.remove("is-playing"));
-    toggle.addEventListener("click", () => {
-      enabled = video.paused;
-      syncPlayback();
-    });
-    reducedMotion.addEventListener("change", () => {
-      enabled = !reducedMotion.matches;
-      syncPlayback();
-    });
-    document.addEventListener("visibilitychange", syncPlayback);
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        syncPlayback();
-      }).observe(preview);
-    } else {
-      syncPlayback();
-    }
-  });
 
   /* ---------- Horizontally scrolling project gallery ---------- */
   function initGallery() {
@@ -101,7 +64,7 @@
     let opened = -1;
     let gesture;
     let transition = null;
-    let travel = 0;
+    let travel = 0, approach = 0;
     let range = 0;
     let position = 0;
     let frame = 0;
@@ -109,6 +72,7 @@
 
     function paint(progress) {
       position = progress;
+      gallery.dataset.progress = progress;
       track.scrollLeft = progress * range;
       const active = Math.round(progress * last);
       if (active !== current) {
@@ -117,18 +81,23 @@
       }
       planets.forEach((planet, i) => {
         const weight = clamp(1 - Math.abs(i - progress * last));
-        planet.style.setProperty("--planet-scale", .8 + .2 * weight);
+        const offset = i - progress * last;
+        planet.style.setProperty("--planet-rise", -offset * 9 + "%");
+        planet.style.setProperty("--planet-scale", .74 + .26 * weight);
         planet.style.setProperty("--planet-opacity", .7 + .3 * weight);
-        planet.style.setProperty("--label-opacity", clamp((weight - .49) * 4));
+        planet.style.setProperty("--planet-weight", weight);
       });
     }
 
     function measure() {
+      if (opened !== -1) return;
       range = track.scrollWidth - track.clientWidth;
       section.classList.toggle("has-travel", !reducedMotion.matches && range > 0 &&
         opened === -1 && stage.offsetHeight <= innerHeight - header.offsetHeight + 2);
-      travel = section.offsetHeight - stage.offsetHeight;
-      paint(travel ? clamp(distance() / travel) : position);
+      const runway = section.offsetHeight - stage.offsetHeight;
+      approach = runway * .22;
+      travel = runway - approach;
+      paint(travel ? clamp((distance() - approach) / travel) : position);
     }
 
     // Only the distance travelled while the stage is pinned moves the planets.
@@ -139,10 +108,10 @@
     function glide(now) {
       frame = 0;
       if (opened !== -1 || !travel) return;
-      const delta = distance();
+      const delta = distance() - approach;
       const target = clamp(delta / travel);
       const dt = previous ? now - previous : 16;
-      const next = position + (target - position) * (1 - Math.exp(-dt / 74));
+      const next = position + (target - position) * (1 - Math.exp(-dt / 92));
       if (Math.abs(next - target) < .001) {
         if (target !== position) paint(target);
         previous = 0;
@@ -161,29 +130,48 @@
     }
     function go(index) {
       const progress = clamp(index / last);
-      if (travel) scrollPage(window.scrollY - distance() + progress * travel, false);
+      if (travel) scrollPage(window.scrollY - distance() + approach + progress * travel, false);
       else paint(progress);
     }
 
-    // Remove the pinned distance while reading a project. Offset the page by
-    // the same amount so changing views doesn't shift the visible section.
+    let resumeScroll = false;
+    const loadWorlds = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loadWorlds.disconnect();
+      import("./gallery-worlds.js?v=1")
+        .then(module => module.mountGalleryWorlds(gallery))
+        .catch(error => console.warn("Using still project artwork", error));
+    }, { rootMargin: "450px" });
+    loadWorlds.observe(gallery);
+
     function setPanel(index, visible) {
-      const before = stage.getBoundingClientRect().top;
-      const origin = position;
-      opened = visible ? index : -1;
-      backs[index].hidden = !visible;
-      measure();
-      if (!visible) paint(origin);
-      const shift = section.getBoundingClientRect().top - before + position * travel;
-      if (Math.abs(shift) > .5) scrollPage(window.scrollY + shift, true);
+      const panel = backs[index];
+      if (visible) opened = index;
+      const video = panel.querySelector("video");
+      if (visible) {
+        resumeScroll = window.__lenis && !window.__lenis.isStopped;
+        if (resumeScroll) window.__lenis.stop();
+        document.documentElement.classList.add("project-open");
+        panel.showModal();
+        panel.scrollTop = 0;
+        if (!reducedMotion.matches) video.play().catch(() => {});
+      } else {
+        video.pause();
+        panel.close();
+        panel.querySelector("details").open = false;
+        document.documentElement.classList.remove("project-open");
+        if (resumeScroll) window.__lenis.start();
+        opened = -1;
+        followPage();
+      }
     }
 
     // Sample a single path for the planet and the recording. Both follow the
     // same center and diameter until the circular window opens into the card.
     function portal(index, panel, start, opacity) {
-      const image = planets[index].querySelector("img");
+      const image = planets[index].querySelector(".planet-surface");
       const preview = panel.querySelector(".work-preview");
-      const bounds = gallery.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
       const end = preview.getBoundingClientRect();
       const x = start.left + start.width / 2;
       const y = start.top + start.height / 2;
@@ -192,10 +180,19 @@
       // The rendered planets have a transparent atmospheric margin.
       const diameter = start.width * .85;
       const peak = Math.min(bounds.width * .95, bounds.height * .93, diameter * 1.62);
-      const orbit = image.cloneNode();
+      const source = image.querySelector("canvas");
+      let orbit = image.querySelector("img").cloneNode();
+      if (source && gallery.classList.contains("has-worlds")) {
+        const still = document.createElement("canvas");
+        still.width = source.width;
+        still.height = source.height;
+        still.getContext("2d").drawImage(source, 0, 0);
+        orbit = still;
+      }
       orbit.className = "work-orbit";
-      orbit.style.cssText = `left:${x - bounds.left - start.width/2}px;top:${y - bounds.top - start.height/2}px;width:${start.width}px`;
-      gallery.append(orbit);
+      orbit.style.cssText = `left:${x - bounds.left - start.width/2}px;top:${y - bounds.top + panel.scrollTop - start.height/2}px;width:${start.width}px`;
+      orbit.dataset.world = index;
+      panel.append(orbit);
       image.style.visibility = "hidden";
       const mix = (a, b, t) => a + (b - a) * t;
       const ease = (t, from, to) => {
@@ -228,7 +225,7 @@
       }
       const timing = { duration: 1300, fill: "both" };
       const details = [...panel.querySelectorAll(".work-copy > *"),
-        panel.querySelector(".work-back"), panel.querySelector(".preview-toggle")];
+        panel.querySelector(".work-close")];
       const animations = [
         orbit.animate(sphere, timing),
         preview.animate(windowFrames, timing),
@@ -261,17 +258,19 @@
     function showProject(index, show) {
       const planet = planets[index];
       const panel = backs[index];
-      const close = panel.querySelector(".work-back");
+      const close = panel.querySelector(".work-close");
       if (transition) {
         if (transition.show !== show) {
           transition.show = show;
+          panel.classList.toggle("is-closing", !show);
           transition.animations.forEach(animation => animation.reverse());
         }
         return;
       }
-      const image = planet.querySelector("img");
+      const image = planet.querySelector(".planet-surface");
       const start = image.getBoundingClientRect();
       const opacity = Number(getComputedStyle(planet).opacity);
+      panel.classList.toggle("is-closing", !show);
       if (show) setPanel(index, true);
       track.inert = controls.inert = true;
       gallery.classList.add("is-diving");
@@ -283,18 +282,13 @@
         gallery.classList.remove("is-diving");
         transition?.clear();
         transition = null;
-        if (!visible) setPanel(index, false);
         if (!visible) {
-          panel.querySelector("video").pause();
-          panel.querySelector("details").open = false;
+          setPanel(index, false);
+          planet.focus({ preventScroll: true });
+          measure();
+        } else {
+          close.focus({ preventScroll: true });
         }
-        const target = visible ? close : planet;
-        target.focus({ preventScroll: true });
-        const rect = target.getBoundingClientRect();
-        if (rect.bottom < 80 || rect.top > innerHeight - 50) {
-          target.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "instant" : "smooth" });
-        }
-        window.ScrollTrigger?.refresh();
       }
 
       if (reducedMotion.matches || !image.animate || !start.width) {
@@ -305,14 +299,9 @@
       transition.show = show;
       if (!show) transition.animations.forEach(animation => animation.reverse());
       const skip = () => transition.animations.forEach(animation => animation.finish());
-      const escape = event => {
-        if (event.key === "Escape" && transition.show) showProject(index, false);
-      };
-      document.addEventListener("keydown", escape);
       window.addEventListener("resize", skip);
       reducedMotion.addEventListener("change", skip);
       transition.animations[0].onfinish = () => {
-        document.removeEventListener("keydown", escape);
         window.removeEventListener("resize", skip);
         reducedMotion.removeEventListener("change", skip);
         finish(transition.show);
@@ -321,25 +310,35 @@
 
     planets.forEach((planet, index) => {
       const back = backs[index];
-      const close = back.querySelector(".work-back");
-      back.hidden = true;
-      close.hidden = false;
+      const close = back.querySelector(".work-close");
+      back.addEventListener("cancel", e => {
+        e.preventDefault();
+        showProject(index, false);
+      });
+      back.addEventListener("click", e => {
+        if (e.target === back) showProject(index, false);
+      });
       close.addEventListener("click", () => showProject(index, false));
       planet.addEventListener("click", () => showProject(index, true));
       planet.addEventListener("focus", () => {
-        if (index !== current && opened === -1) go(index);
+        if (index !== current && opened === -1 && !document.documentElement.classList.contains("pointer-focus")) go(index);
       });
     });
     track.hidden = controls.hidden = false;
     measure();
+    function syncVideo() {
+      if (opened === -1) return;
+      const video = backs[opened].querySelector("video");
+      if (document.hidden || reducedMotion.matches) video.pause();
+      else video.play().catch(() => {});
+    }
+    document.addEventListener("visibilitychange", syncVideo);
+    reducedMotion.addEventListener("change", syncVideo);
     new ResizeObserver(measure).observe(stage);
     reducedMotion.addEventListener("change", measure);
     window.addEventListener("scroll", followPage, { passive: true });
     gallery.addEventListener("keydown", e => {
-      if (opened !== -1) {
-        if (e.key === "Escape") showProject(opened, false);
-        return;
-      }
+      if (opened !== -1) return;
       const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[e.key];
       if (target === undefined) return;
       e.preventDefault();
@@ -351,7 +350,7 @@
       return rect.top >= header.offsetHeight - 2 && rect.bottom <= innerHeight + 2;
     }
     function moveTo(progress) {
-      if (travel) scrollPage(window.scrollY - distance() + clamp(progress) * travel, true);
+      if (travel) scrollPage(window.scrollY - distance() + approach + clamp(progress) * travel, true);
       else paint(clamp(progress));
     }
     track.addEventListener("wheel", e => {
@@ -359,7 +358,7 @@
       e.preventDefault();
       e.stopPropagation();
       const delta = (e.deltaX || e.deltaY) * (e.deltaMode === 1 ? 16 : 1);
-      moveTo((travel ? distance() / travel : position) + delta / range);
+      moveTo((travel ? clamp((distance() - approach) / travel) : position) + delta / range);
     }, { passive: false });
 
     track.addEventListener("mousedown", e => e.preventDefault());

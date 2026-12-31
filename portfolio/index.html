@@ -88,7 +88,7 @@
   <link rel="icon" href="assets/favicon.svg?v=20260822e" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon.png?v=20260822e" type="image/png" sizes="180x180" />
   <link rel="apple-touch-icon" href="assets/favicon.png?v=20260822e" />
-  <link rel="stylesheet" href="css/styles.css?v=20261230flow1" />
+  <link rel="stylesheet" href="css/styles.css?v=20261230worlds1" />
   <link rel="stylesheet" href="css/motion.css?v=20261016clean1" />
   <link rel="stylesheet" href="css/hero-horizon.css?v=20261003horizon14" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css" />
@@ -272,71 +272,67 @@
         </div>
         <div class="work-gallery">
           <div class="work-track" hidden>
-            <button type="button" class="work-planet" aria-controls="terra-back" aria-expanded="false">
-              <img loading="lazy" draggable="false" width="1120" height="1120" src="assets/recordings/earth.webp" alt="">
+            <button type="button" class="work-planet" aria-controls="terra-back" aria-haspopup="dialog" aria-expanded="false">
+              <span class="planet-surface"><img loading="lazy" draggable="false" width="1120" height="1120" src="assets/recordings/earth.webp" alt=""></span>
               <span class="planet-title">Terra</span>
               <span class="planet-hint" data-i18n="projects.view">View project</span>
             </button>
-            <button type="button" class="work-planet" aria-controls="lumen-back" aria-expanded="false">
-              <img loading="lazy" draggable="false" width="1120" height="1120" src="assets/recordings/pearl.webp" alt="">
+            <button type="button" class="work-planet" aria-controls="lumen-back" aria-haspopup="dialog" aria-expanded="false">
+              <span class="planet-surface"><img loading="lazy" draggable="false" width="1120" height="1120" src="assets/recordings/pearl.webp" alt=""></span>
               <span class="planet-title">Lumen Well</span>
               <span class="planet-hint" data-i18n="projects.view">View project</span>
             </button>
           </div>
-          <article class="container work-row" id="terra-back" aria-labelledby="terra-name">
-            <button class="work-back" hidden type="button" data-i18n="projects.back">Back to planets</button>
-            <div class="work-preview">
-              <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.terraAction">
-                <video muted loop playsinline preload="none" aria-hidden="true"
-                  poster="assets/recordings/terra.webp" src="assets/recordings/terra.mp4"></video>
-              </a>
-              <button class="preview-toggle" type="button" hidden>
-                <span data-i18n="projects.playPreview">Play preview</span>
-                <span data-i18n="projects.pausePreview">Pause preview</span>
-              </button>
-            </div>
-            <div class="work-copy">
-              <p class="work-category" data-i18n="projects.terraKicker">Data visualization</p>
-              <h3 id="terra-name">Terra</h3>
-              <p data-i18n="projects.terraDesc">Explore recent earthquakes on a 3D globe. Compare events and follow clusters as they form over time.</p>
-              <p class="work-stack">Three.js · GLSL · USGS GeoJSON</p>
-              <div class="work-links">
-                <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n="projects.terraAction">Launch Terra</a>
-                <a href="https://github.com/seif739/seif739.github.io/tree/main/projects/terra" target="_blank" rel="noopener" data-i18n="projects.source">Source code</a>
+          <dialog class="project-modal" data-lenis-prevent id="terra-back" aria-labelledby="terra-name">
+            <div class="work-row">
+              <button class="work-close" type="button" autofocus><span data-i18n="projects.close">Close project</span><span aria-hidden="true">×</span></button>
+              <div class="work-preview">
+                <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.terraAction">
+                  <video muted loop playsinline preload="none" aria-hidden="true"
+                    poster="assets/recordings/terra.webp?v=compare1" src="assets/recordings/terra.mp4?v=compare1"></video>
+                </a>
               </div>
-              <details>
-                <summary data-i18n="projects.notes">How I built it</summary>
-                <p data-i18n="projects.terraNote">I mapped USGS earthquake coordinates onto a sphere and grouped nearby events using time and distance limits that vary with magnitude. The clusters highlight possible sequences without labelling every nearby quake an aftershock.</p>
-              </details>
-            </div>
-          </article>
-          <article class="container work-row" id="lumen-back" aria-labelledby="lumen-name">
-            <button class="work-back" hidden type="button" data-i18n="projects.back">Back to planets</button>
-            <div class="work-preview">
-              <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.lumenAction">
-                <video muted loop playsinline preload="none" aria-hidden="true"
-                  poster="assets/recordings/lumen-well.webp" src="assets/recordings/lumen-well.mp4"></video>
-              </a>
-              <button class="preview-toggle" type="button" hidden>
-                <span data-i18n="projects.playPreview">Play preview</span>
-                <span data-i18n="projects.pausePreview">Pause preview</span>
-              </button>
-            </div>
-            <div class="work-copy">
-              <p class="work-category" data-i18n="projects.lumenKicker">Physics puzzle</p>
-              <h3 id="lumen-name">Lumen Well</h3>
-              <p data-i18n="projects.lumenDesc">Guide a glass pearl through eleven chambers. Each move brings the board to life with light and sound.</p>
-              <p class="work-stack">Three.js · GLSL · JavaScript</p>
-              <div class="work-links">
-                <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n="projects.lumenAction">Play Lumen Well</a>
-                <a href="https://github.com/seif739/seif739.github.io/tree/main/projects/lumen-well" target="_blank" rel="noopener" data-i18n="projects.source">Source code</a>
+              <div class="work-copy">
+                <p class="work-category" data-i18n="projects.terraKicker">Data visualization</p>
+                <h3 id="terra-name">Terra</h3>
+                <p data-i18n="projects.terraDesc">Explore recent earthquakes on a 3D globe. Compare events and follow clusters as they form over time.</p>
+                <p class="work-stack">Three.js · GLSL · USGS GeoJSON</p>
+                <div class="work-links">
+                  <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n="projects.terraAction">Launch Terra</a>
+                  <a href="https://github.com/seif739/seif739.github.io/tree/main/projects/terra" target="_blank" rel="noopener" data-i18n="projects.source">Source code</a>
+                </div>
+                <details>
+                  <summary data-i18n="projects.notes">How I built it</summary>
+                  <p data-i18n="projects.terraNote">I mapped USGS earthquake coordinates onto a sphere and grouped nearby events using time and distance limits that vary with magnitude. The clusters highlight possible sequences without labelling every nearby quake an aftershock.</p>
+                </details>
               </div>
-              <details>
-                <summary data-i18n="projects.notes">How I built it</summary>
-                <p data-i18n="projects.lumenNote">I built the pearl’s lighting with custom shaders. To keep the first move smooth, I set a pixel budget before play starts so the renderer can reuse its buffers when the opening scene ends.</p>
-              </details>
             </div>
-          </article>
+          </dialog>
+          <dialog class="project-modal" data-lenis-prevent id="lumen-back" aria-labelledby="lumen-name">
+            <div class="work-row">
+              <button class="work-close" type="button" autofocus><span data-i18n="projects.close">Close project</span><span aria-hidden="true">×</span></button>
+              <div class="work-preview">
+                <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.lumenAction">
+                  <video muted loop playsinline preload="none" aria-hidden="true"
+                    poster="assets/recordings/lumen-well.webp" src="assets/recordings/lumen-well.mp4"></video>
+                </a>
+              </div>
+              <div class="work-copy">
+                <p class="work-category" data-i18n="projects.lumenKicker">Physics puzzle</p>
+                <h3 id="lumen-name">Lumen Well</h3>
+                <p data-i18n="projects.lumenDesc">Guide a glass pearl through eleven chambers. Each move brings the board to life with light and sound.</p>
+                <p class="work-stack">Three.js · GLSL · JavaScript</p>
+                <div class="work-links">
+                  <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n="projects.lumenAction">Play Lumen Well</a>
+                  <a href="https://github.com/seif739/seif739.github.io/tree/main/projects/lumen-well" target="_blank" rel="noopener" data-i18n="projects.source">Source code</a>
+                </div>
+                <details>
+                  <summary data-i18n="projects.notes">How I built it</summary>
+                  <p data-i18n="projects.lumenNote">I built the pearl’s lighting with custom shaders. To keep the first move smooth, I set a pixel budget before play starts so the renderer can reuse its buffers when the opening scene ends.</p>
+                </details>
+              </div>
+            </div>
+          </dialog>
         </div>
       </div>
     </section>
@@ -632,11 +628,11 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js" defer></script>
-  <script src="js/i18n.js?v=20261230flow1" defer></script>
+  <script src="js/i18n.js?v=20261230worlds1" defer></script>
   <script src="js/site-intro.js?v=20261005perf2" defer></script>
-  <script src="js/main.js?v=20261230flow1" defer></script>
+  <script src="js/main.js?v=20261230worlds1" defer></script>
   <script src="js/scroll-cinematic.js?v=20261230structure4" defer></script>
   <script type="module" src="js/hero-text.js?v=20261005perf2"></script>
-  <script type="module" src="js/hero-scene.js?v=20261005perf2"></script>
+  <script type="module" src="js/hero-scene.js?v=20261230worlds1"></script>
 </body>
 </html>
