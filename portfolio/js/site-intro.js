@@ -1,86 +1,38 @@
-/* Wordmark → void intro · Seif Al Qutob */
+/* Monogram and name intro · Seif Al Qutob */
 (function () {
   const root = document.documentElement;
   const overlay = document.getElementById("siteIntro");
   const wordEl = document.getElementById("siteIntroWord");
-  const ruleEl = document.getElementById("siteIntroRule");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const finish = () => {
     root.classList.remove("site-intro-pending", "site-intro-active");
-    if (overlay) {
-      overlay.classList.add("is-done");
-      overlay.setAttribute("aria-hidden", "true");
-    }
     window.dispatchEvent(new CustomEvent("site-intro:done"));
   };
 
-  if (reduced || !overlay || !wordEl || !ruleEl) {
-    root.classList.remove("site-intro-pending", "site-intro-active");
-    if (overlay) overlay.classList.add("is-done");
-    window.dispatchEvent(new CustomEvent("site-intro:done"));
+  if (reduced.matches || !overlay || !wordEl) {
+    finish();
     return;
   }
 
   const boot = () => {
-    const gsap = window.gsap;
-    if (!gsap) {
-      finish();
-      return;
-    }
+    if (reduced.matches) return finish();
 
-    overlay.setAttribute("aria-hidden", "false");
-    root.classList.add("site-intro-active");
-    root.classList.remove("site-intro-pending");
-
+    const name = wordEl.textContent;
     wordEl.textContent = "";
-    "Seif Al Qutob".split("").forEach((ch) => {
+    Array.from(name).forEach((ch, index) => {
       const span = document.createElement("span");
       span.textContent = ch === " " ? "\u00a0" : ch;
+      span.style.setProperty("--delay", (895 + index * 54) + "ms");
       wordEl.appendChild(span);
     });
 
-    const letters = wordEl.querySelectorAll("span");
-    gsap.set(overlay, { autoAlpha: 1 });
-    gsap.set(ruleEl, { width: 0, opacity: 0 });
-
-    gsap
-      .timeline({
-        onComplete: () => {
-          gsap.to(overlay, {
-            autoAlpha: 0,
-            duration: 0.35,
-            ease: "power2.inOut",
-            onComplete: finish,
-          });
-        },
-      })
-      .from(letters, {
-        y: 18,
-        opacity: 0,
-        stagger: 0.022,
-        duration: 0.42,
-        ease: "power2.out",
-      })
-      .to(
-        letters,
-        {
-          y: 0,
-          scaleX: 0.12,
-          opacity: 0,
-          stagger: 0.01,
-          duration: 0.38,
-          ease: "power2.in",
-        },
-        "+=0.32"
-      )
-      .fromTo(
-        ruleEl,
-        { width: 0, opacity: 1 },
-        { width: 112, duration: 0.32, ease: "power2.out" },
-        "-=0.12"
-      )
-      .to(ruleEl, { opacity: 0, duration: 0.28 }, "+=0.18");
+    root.classList.add("site-intro-active");
+    root.classList.remove("site-intro-pending");
+    // Wait for the overlay fade only, including cancellation on reduced motion.
+    const exit = overlay.getAnimations().find(animation => animation.animationName === "intro-exit");
+    if (exit) exit.finished.then(finish, finish);
+    else finish();
   };
 
   /* Start the wordmark only once the heavy setup (scroll triggers, Three.js parse, shader compile)
