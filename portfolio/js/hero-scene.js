@@ -837,8 +837,7 @@ async function init() {
   document.fonts?.ready.then(layout);
   layout();
 
-  // Compile every program and upload textures while the wordmark intro still covers the page,
-  // so the first hero frame does not stall on shader compilation.
+  // Warm the textures and shaders before rendering the first hero frame.
   try {
     renderer.initTexture(night);
     renderer.initTexture(water);
@@ -855,14 +854,13 @@ async function init() {
   });
 }
 
-/* site-intro.js holds the wordmark until Three.js is parsed and the shaders are compiled. */
-window.__heroScenePending = true;
-init()
-  .catch((err) => console.error(err))
-  .finally(() => {
-    window.__heroSceneReady = true;
-    window.dispatchEvent(new CustomEvent("hero-scene:ready"));
-  });
+/* Keep WebGL context creation and shader work off the intro's drawing frames. */
+const startScene = () => init().catch(err => console.error(err));
+if (document.documentElement.classList.contains("site-intro-pending")) {
+  window.addEventListener("site-intro:done", startScene, { once: true });
+} else {
+  startScene();
+}
 
 /* Safety net: never leave the hero copy hidden if the scene is slow to load. */
 if (card) {
