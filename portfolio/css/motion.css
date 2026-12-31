@@ -9,54 +9,117 @@
   --ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ---------- Site intro · wordmark → void ---------- */
-.site-intro {
+/* ---------- Celestial signature, shared with the interactive hero ---------- */
+.site-intro { display: none; }
+.hero--horizon #heroName {
+  font: 400 min(13vw, 112px)/1.04 "Baskerville Old Face", Baskerville, Georgia, serif;
+  white-space: nowrap;
+  letter-spacing: -.024em;
+  transition: none;
+}
+.hero--horizon .hero__name-wrap[data-hero-step="name"] {
+  overflow: visible;
+  opacity: 1;
+  transition: none;
+}
+.hero__initial {
+  display: inline-block;
+  position: relative;
+  width: .58em;
+  color: transparent;
+  text-shadow: none !important;
+}
+.carved-s {
+  position: absolute;
+  width: 100%;
+  height: .696em;
+  left: 0;
+  bottom: .19em;
+  overflow: visible;
+}
+.hero__tail { display: inline-block; }
+#scribe { stroke-dasharray: 1 1.2; }
+.site-intro-pending .site-intro,
+.site-intro.is-landing {
   position: fixed;
   inset: 0;
+  display: block;
   z-index: 10000;
-  display: none;
-  place-items: center;
-  background: var(--bg);
   pointer-events: none;
 }
-html.site-intro-pending .site-intro,
-html.site-intro-active .site-intro {
-  display: grid;
-  pointer-events: auto;
+.is-landing .intro-spark { opacity: 1; }
+.site-intro.is-dissolving { animation: spark-bloom 800ms ease-out both; }
+.hero--horizon .hz-scene { transition-duration: .64s; }
+@keyframes spark-bloom {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
-html.site-intro-pending,
-html.site-intro-active {
-  overflow: hidden;
+.s-ice { opacity: .74; }
+.s-pen, .s-glint, .s-orbit { opacity: 0; }
+
+html.site-intro-pending { overflow: hidden; }
+.site-intro-pending body > :not(.site-intro) { visibility: hidden; }
+.site-intro-pending .hero { overflow: visible; }
+.site-intro-pending .hero__name-wrap { visibility: hidden; }
+.site-intro-pending .signature-ready #heroName { visibility: visible; }
+.site-intro-pending body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #fff, #d2e3eb);
 }
-.site-intro.is-done {
-  display: none !important;
+.signature-playing body::before {
+  animation: nightfall 1.12s var(--ease-fluid) both;
 }
-.site-intro__word {
-  display: flex;
-  gap: 0.06em;
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 4.4vw, 2.55rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.site-intro__word span {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-.site-intro__rule {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  height: 1px;
-  width: 0;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
+.site-intro-pending body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 18% 33%, #d3f4ff 0.7px, transparent 1px) 0 0 / 179px 153px,
+    radial-gradient(circle at 77% 8%, #7ac7d9 0.6px, transparent 1px) 0 0 / 227px 181px,
+    radial-gradient(ellipse at center, #11293a, #04080f 68%);
   opacity: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-  .site-intro { display: none !important; }
+.signature-playing body::after {
+  animation: starfield 2.2s .25s ease-in-out both;
+}
+@keyframes starfield {
+  0%, 100% { opacity: 0; }
+  45%, 75% { opacity: .9; }
+}
+@keyframes nightfall { to { opacity: 0; } }
+.intro-spark {
+  position: absolute;
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  opacity: 0;
+  background: radial-gradient(circle, white 2%, #91eaff 6%, #70ccff66 17%, transparent 68%);
+}
+#lumenSpark {
+  background: radial-gradient(circle, white 2%, #fff1c5 6%, #ffc28b66 17%, transparent 68%);
+}
+.intro-spark::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  background: white;
+  clip-path: polygon(50% 0,55% 44%,90% 50%,55% 56%,50% 100%,45% 56%,10% 50%,45% 44%);
+}
+/* Fade in the atmospheric layers once the worlds have formed. */
+ html.hero-launch-active .bg-ambient { opacity: 0; }
+ html.hero-launch-active .nav,
+ html.hero-launch-active .hero--horizon .hero__cta .btn--ghost {
+   -webkit-backdrop-filter: none;
+   backdrop-filter: none;
+ }
+ @media (prefers-reduced-motion: reduce) {
+  .site-intro-pending body::before, .site-intro-pending body::after, .site-intro.is-landing { display: none; animation: none; }
 }
 
 /* ---------- Ambient drift (transform-only, no blur) ---------- */
@@ -224,20 +287,11 @@ html.hero-launch-active .nav.is-launched {
     opacity 0.58s var(--ease-spring),
     transform 0.58s var(--ease-spring);
 }
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item {
+html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item:not([data-hero-step="name"]) {
   opacity: 0;
   transform: translateY(18px);
 }
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="hi"],
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="name"] {
-  transform: translateY(0);
-}
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="name"] .hero__name {
-  transform: translate3d(0, 105%, 0);
-}
-.hero-launch__item[data-hero-step="name"] .hero__name {
-  transition: transform 0.72s var(--ease-spring);
-}
+html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="hi"] { transform: none; }
 
 .hero-launch.is-playing [data-hero-step="eyebrow"] {
   opacity: 1;
@@ -248,18 +302,10 @@ html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-he
   opacity: 1;
   transition-delay: 200ms;
 }
-.hero-launch.is-playing [data-hero-step="name"] {
-  opacity: 1;
-  transition-delay: 450ms;
-}
-.hero-launch.is-playing [data-hero-step="name"] .hero__name {
-  transform: none;
-  transition-delay: 520ms;
-}
 .hero-launch.is-playing [data-hero-step="role"] {
   opacity: 1;
   transform: none;
-  transition-delay: 850ms;
+  transition-delay: 80ms;
 }
 .hero-launch.is-playing [data-hero-step="lead"] {
   opacity: 1;
@@ -269,7 +315,7 @@ html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-he
 .hero-launch.is-playing [data-hero-step="actions"] {
   opacity: 1;
   transform: none;
-  transition-delay: 1180ms;
+  transition-delay: 230ms;
 }
 
 /* Name shimmer: simple loop, not synced to launch timing */

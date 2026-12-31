@@ -52,6 +52,7 @@
   }
   </script>
 
+  <script src="js/site-intro.js?v=20261231celestial2" defer></script>
   <!-- Privacy-friendly analytics. Create a free site at https://plausible.io and confirm this domain. -->
   <script defer data-domain="seif739.github.io" src="https://plausible.io/js/script.js"></script>
 
@@ -81,7 +82,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/fonts.css?v=20260913luxury1" />
@@ -89,9 +90,9 @@
   <link rel="icon" href="assets/favicon.png?v=20260822e" type="image/png" sizes="180x180" />
   <link rel="apple-touch-icon" href="assets/favicon.png?v=20260822e" />
   <link rel="stylesheet" href="css/styles.css?v=20261016clean1" />
-  <link rel="stylesheet" href="css/motion.css?v=20261016clean1" />
+  <link rel="stylesheet" href="css/motion.css?v=20261231celestial2" />
   <link rel="stylesheet" href="css/hero-horizon.css?v=20261003horizon14" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css" media="print" onload="this.media='all'" />
   <script type="importmap">
     { "imports": { "three": "./assets/vendor/three.module.js?v=20261003horizon1" } }
   </script>
@@ -101,9 +102,65 @@
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <div class="site-intro" id="siteIntro" aria-hidden="true">
-    <div class="site-intro__word" id="siteIntroWord" aria-hidden="true"></div>
-    <div class="site-intro__rule" id="siteIntroRule" aria-hidden="true"></div>
+    <i class="intro-spark" id="terraSpark"></i>
+    <i class="intro-spark" id="lumenSpark"></i>
   </div>
+  <template id="carvedInitial">
+    <svg class="carved-s" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="silver" x1="0" y1="0" x2=".32" y2="1">
+          <stop stop-color="#092033"/>
+          <stop offset=".19" stop-color="#6e91a6"/>
+          <stop offset=".27" stop-color="#ecfcff"/>
+          <stop offset=".32" stop-color="#a9c8d9"/>
+          <stop offset=".43" stop-color="#1a3749"/>
+          <stop offset=".48" stop-color="#06121f"/>
+          <stop offset=".49" stop-color="#6890aa"/>
+          <stop offset=".54" stop-color="#ecfbff"/>
+          <stop offset=".62" stop-color="#96bfd2"/>
+          <stop offset=".77" stop-color="#20384d"/>
+          <stop offset=".92" stop-color="#e9ffff"/>
+          <stop offset="1" stop-color="#536e88"/>
+        </linearGradient>
+        <linearGradient id="sheen" x1="0" y1=".1" x2=".9" y2=".4">
+          <stop stop-color="#10283d"/>
+          <stop offset=".35" stop-color="#7897ad"/>
+          <stop offset=".51" stop-color="white"/>
+          <stop offset=".58" stop-color="#dbfaff"/>
+          <stop offset=".85" stop-color="#34516d"/>
+          <stop offset="1" stop-color="#d6e9ff"/>
+        </linearGradient>
+        <radialGradient id="glow">
+          <stop stop-color="white"/>
+          <stop offset=".25" stop-color="#b3ecff" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#65c4ff" stop-opacity="0"/></radialGradient>
+
+        <mask id="carve" maskUnits="userSpaceOnUse" x="-25" y="-25" width="150" height="170">
+          <path id="scribe" d="M87 29 C74 -14 5 2 18 36 C29 64 81 52 83 88 C85 123 22 135 9 92"
+                pathLength="1" stroke="white" stroke-width="38" stroke-linecap="round" fill="none"/>
+        </mask>
+        <path id="serifOutline" d="M88 0 L86 39 C79 17 68 6 49 7 C26 8 17 26 35 38 C53 50 94 51 94 84 C94 113 61 130 25 117 L8 124 L6 81 C16 106 33 118 53 114 C75 110 78 91 59 81 C39 70 6 66 6 35 C6 9 32 -9 71 6 Z"/>
+      </defs>
+      <g class="s-orbit" transform="rotate(-28 50 60)" fill="none" stroke="#487c9d" stroke-width=".45">
+        <ellipse cx="50" cy="60" rx="78" ry="22"/>
+        <ellipse cx="50" cy="60" rx="83" ry="24" opacity=".45"/>
+      </g>
+      <g mask="url(#carve)">
+        <use href="#serifOutline" fill="url(#silver)" stroke="#527389" stroke-width=".45"/>
+        <path fill="url(#sheen)" d="M16 17 C-5 60 91 41 83 94 C85 66 18 62 16 17Z"/>
+        <path fill="none" stroke="white" stroke-width=".7" d="M16 17 C-5 60 91 41 83 94"/>
+        <use class="s-ice" href="#serifOutline" fill="#c1edff"/>
+      </g>
+      <defs>
+        <g id="scribeStar">
+          <circle r="14" fill="url(#glow)"/>
+          <path fill="white" d="M0 -10 Q1 -1 9 0 Q1 1 0 10 Q-1 1 -9 0 Q-1 -1 0 -10"/>
+        </g>
+      </defs>
+      <use class="s-pen" href="#scribeStar"/>
+      <use class="s-glint" href="#scribeStar"/>
+    </svg>
+  </template>
 
   <div class="bg-ambient" aria-hidden="true">
     <div class="sheen-overlay"></div>
@@ -1000,11 +1057,10 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js" defer></script>
   <script src="js/i18n.js?v=20261005dark1" defer></script>
-  <script src="js/site-intro.js?v=20261005perf2" defer></script>
   <script src="js/main.js?v=20261005perf2" defer></script>
   <script src="js/scroll-cinematic.js?v=20261005perf2" defer></script>
-  <script type="module" src="js/hero-text.js?v=20261005perf2"></script>
-  <script type="module" src="js/hero-scene.js?v=20261005perf2"></script>
+  <script type="module" src="js/hero-text.js?v=20261231celestial2"></script>
+  <script type="module" src="js/hero-scene.js?v=20261231celestial2"></script>
   <script src="js/project-morph.js?v=20260915morph1" defer></script>
 </body>
 </html>
