@@ -246,10 +246,13 @@
       el.style.left = targets[i][0]+"px";
       el.style.top = targets[i][1]+"px";
     });
-    let epoch, ignition;
+    let previous, ignition;
+    let t = 0;
     function tick(now) {
-      epoch ??= now;
-      const t = Math.max(0,(now-epoch)/1000);
+      // After a missed frame, continue the flight without jumping over the split.
+      previous ??= now;
+      t += Math.min(42, now - previous) / 1000;
+      previous = now;
       // Freeze at the landing points. The compositor fades the last frame
       // under the flares so the two WebGL renderers never animate together.
       if (ignition === undefined) draw(Math.min(t, 2.08));
