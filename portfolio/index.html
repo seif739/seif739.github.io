@@ -88,7 +88,7 @@
   <link rel="icon" href="assets/favicon.svg?v=20260822e" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon.png?v=20260822e" type="image/png" sizes="180x180" />
   <link rel="apple-touch-icon" href="assets/favicon.png?v=20260822e" />
-  <link rel="stylesheet" href="css/styles.css?v=20261016clean1" />
+  <link rel="stylesheet" href="css/styles.css?v=20261230worlds1" />
   <link rel="stylesheet" href="css/motion.css?v=20261016clean1" />
   <link rel="stylesheet" href="css/hero-horizon.css?v=20261003horizon14" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css" />
@@ -119,7 +119,7 @@
 
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <button type="button" class="nav__brand nav__zone nav__zone--brand" id="brandOpen" aria-haspopup="dialog" aria-controls="profileModal" data-i18n-attr="aria-label:profile.open">
+      <a class="nav__brand nav__zone nav__zone--brand" href="#home">
         <span class="nav__brand-mark" aria-hidden="true">
           <span class="nav__brand-mark-clip">
             <img src="assets/profile-avatar.webp?v=7" alt="" class="nav__brand-photo" width="40" height="40" decoding="async" />
@@ -127,38 +127,21 @@
         </span>
         <span class="nav__brand-copy">
           <span class="nav__brand-text">Seif&nbsp;Al&nbsp;Qutob</span>
-          <span class="nav__brand-hint">
-            <span class="nav__brand-hint-icon" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 9.5V4.8a1.8 1.8 0 0 1 3.6 0V11"></path>
-                <path d="M12.6 10.2V8.4a1.6 1.6 0 0 1 3.2 0v2.4"></path>
-                <path d="M15.8 10.8V9.6a1.5 1.5 0 0 1 3 0v4.1c0 3.3-2.2 6.3-5.4 6.8l-.8.1c-3.6.4-6.8-2.4-6.8-6V12"></path>
-                <path d="M9 13.2V11a1.5 1.5 0 0 1 3 0"></path>
-              </svg>
-            </span>
-            <span class="nav__brand-hint-text" data-i18n="profile.hint">Click me</span>
-            <span class="nav__brand-hint-chevrons" aria-hidden="true">
-              <span>‹</span><span>‹</span>
-            </span>
-          </span>
         </span>
-      </button>
+      </a>
 
       <nav class="nav__links nav__zone nav__zone--links" id="navLinks" data-i18n-attr="aria-label:nav.primary">
         <div class="nav__menu lang-fx-target">
-          <a href="#about" class="nav__link" data-i18n="nav.about">About</a>
-          <a href="#skills" class="nav__link" data-i18n="nav.skills">Skills</a>
+          <a href="#projects" class="nav__link" data-i18n="nav.projects">Work</a>
           <a href="#experience" class="nav__link" data-i18n="nav.experience">Experience</a>
-          <a href="#testimonials" class="nav__link" data-i18n="nav.testimonials">Testimonials</a>
-          <a href="#projects" class="nav__link" data-i18n="nav.projects">Projects</a>
-          <a href="#resume" class="nav__link" data-i18n="nav.resume">Résumé</a>
-          <a href="#contact" class="nav__link" data-i18n="nav.contact">Contact</a>
+          <a href="#about" class="nav__link" data-i18n="nav.about">About</a>
+          <a href="assets/Seif-Al-Qutob-CV.pdf?v=20260909copy" data-i18n-attr="href:nav.pdf" target="_blank" rel="noopener" class="nav__link" data-i18n="nav.resume">Résumé</a>
         </div>
-        <a href="#contact" class="btn btn--sm btn--primary nav__cta nav__cta--drawer" data-i18n="nav.cta">Get in touch</a>
+        <a href="#contact" class="btn btn--sm btn--primary nav__cta nav__cta--drawer" data-i18n="nav.cta">Contact</a>
       </nav>
 
       <div class="nav__actions nav__zone nav__zone--actions">
-        <a href="#contact" class="btn btn--sm btn--primary nav__cta nav__cta--bar lang-fx-target" data-i18n="nav.cta">Get in touch</a>
+        <a href="#contact" class="btn btn--sm btn--primary nav__cta nav__cta--bar lang-fx-target" data-i18n="nav.cta">Contact</a>
         <button type="button" class="lang-toggle" id="langToggle" data-i18n-attr="aria-label:nav.switchLang">
           <span class="lang-toggle__thumb" aria-hidden="true"></span>
           <span class="lang-toggle__opt is-active" data-lang="en">EN</span>
@@ -228,7 +211,7 @@
 
         <div class="hero__actions hero-launch__item" data-hero-step="actions">
           <div class="hero__cta">
-            <a href="#resume" class="btn btn--primary" data-i18n="hero.resume">View résumé</a>
+            <a href="assets/Seif-Al-Qutob-CV.pdf?v=20260909copy" data-i18n-attr="href:nav.pdf" target="_blank" rel="noopener" class="btn btn--primary" data-i18n="hero.resume">View résumé</a>
             <a href="#projects" class="btn btn--ghost btn--work">
               <span data-i18n="hero.viewWork">View my work</span>
               <svg class="btn--work__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -276,165 +259,80 @@
       </div>
     </section>
 
-    <section class="section" id="about">
-      <div class="container">
-        <div class="section__head reveal">
-          <span class="section__index">01</span>
-          <h2 class="section__title" data-i18n="about.title">About me</h2>
-          <p class="section__subtitle" data-i18n="about.subtitle">A quick look at who I am and how I work.</p>
-        </div>
-
-        <div class="about">
-          <div class="about__text reveal">
-            <p data-i18n-html="about.p1">
-              I'm a Software Engineering student in the <strong>University of Ottawa COOP program</strong>,
-              passionate about turning complex problems into clean, intuitive software. Across
-              <strong>four co-op terms</strong> I've shipped production React/TypeScript features · including
-              Aurora's authentication and single sign-on · built data visualization over massive industrial
-              datasets, and designed AI agent workflows end to end.
-            </p>
-            <p data-i18n-html="about.p2">
-              I care about the details that make software feel effortless: thoughtful interactions,
-              performance under load, and interfaces that stay accessible for everyone. I use modern AI
-              tooling carefully while owning the design, tests, and handoff of code I'm proud to ship.
-            </p>
-
-            <ul class="about__facts">
-              <li><span class="about__facts-key" data-i18n="about.focus">Focus</span> <span data-i18n="about.focusVal">Frontend engineering &amp; data driven UI</span></li>
-              <li><span class="about__facts-key" data-i18n="about.based">Based in</span> <span data-i18n="about.basedVal">Ottawa, Ontario 🇨🇦</span></li>
-              <li><span class="about__facts-key" data-i18n="about.studying">Studying</span> <span data-i18n="about.studyingVal">B.A.Sc. Software Engineering (Coop)</span></li>
-              <li><span class="about__facts-key" data-i18n="about.graduating">Graduating</span> <span data-i18n="about.graduatingVal">Winter 2027</span></li>
-              <li><span class="about__facts-key" data-i18n="about.languages">Languages</span> <span data-i18n="about.languagesVal">English · French · Arabic</span></li>
-            </ul>
+    <section class="section" id="projects" aria-labelledby="work-title">
+      <div class="work-stage">
+        <div class="container work-heading">
+          <div class="section__head reveal">
+            <span class="section__index" aria-hidden="true">01</span>
+            <h2 class="section__title" id="work-title" data-i18n="projects.title">Selected work</h2>
           </div>
-
-          <aside class="about__card lift reveal">
-            <div class="about__card-glow" aria-hidden="true"></div>
-            <div class="about__card-top">
-              <div class="about__avatar">
-                <img src="assets/profile-avatar.webp?v=7" alt="Seif Al Qutob" class="about__avatar-photo" width="96" height="96" decoding="async" loading="lazy" />
-              </div>
-              <h3 class="about__card-name">Seif Al Qutob</h3>
-              <p class="about__card-role" data-i18n="about.cardRole">Software Engineering Student · uOttawa</p>
-              <p class="about__card-status">
-                <span class="about__card-status-dot" aria-hidden="true"></span>
-                <span data-i18n="about.cardStatus">Looking for a job · 2027</span>
-              </p>
-            </div>
-            <div class="about__card-meta">
-              <div>
-                <span data-i18n="about.cardProof">Proof</span>
-                <span data-i18n="about.cardProofVal">4 co-op terms · TypeScript / React · Auth + data UI</span>
-              </div>
-            </div>
-            <div class="about__card-actions">
-              <div class="about__card-links">
-                <a class="about__card-link" href="resume.html" target="_blank" rel="noopener" data-i18n="about.cardResume">Résumé</a>
-                <a class="about__card-link" href="mailto:salqu009@uottawa.ca" data-i18n="about.cardEmail">Email</a>
-              </div>
-              <a href="#contact" class="btn btn--primary btn--block btn--shine" data-i18n="about.connect">Let's connect</a>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="skills">
-      <div class="container">
-        <div class="section__head reveal">
-          <span class="section__index">02</span>
-          <h2 class="section__title" data-i18n="skills.title">Skills &amp; toolkit</h2>
-          <p class="section__subtitle" data-i18n="skills.subtitle">The technologies I reach for to build and ship.</p>
-        </div>
-
-        <div class="skills-filter reveal" role="tablist" data-i18n-attr="aria-label:skills.filterLabel">
-          <span class="skills-filter__indicator" aria-hidden="true"></span>
-          <button type="button" class="skills-filter__btn is-active" role="tab" aria-selected="true" data-filter="languages" data-i18n="skills.languages">Languages</button>
-          <button type="button" class="skills-filter__btn" role="tab" aria-selected="false" data-filter="frameworks" data-i18n="skills.frameworks">Frameworks &amp; UI</button>
-          <button type="button" class="skills-filter__btn" role="tab" aria-selected="false" data-filter="ai" data-i18n="skills.ai">AI &amp; Agentic Dev</button>
-          <button type="button" class="skills-filter__btn" role="tab" aria-selected="false" data-filter="tools" data-i18n="skills.tools">Tools &amp; Platforms</button>
-          <button type="button" class="skills-filter__btn" role="tab" aria-selected="false" data-filter="data" data-i18n="skills.data">Data &amp; Analysis</button>
-          <button type="button" class="skills-filter__btn" role="tab" aria-selected="false" data-filter="ways" data-i18n="skills.ways">Ways of working</button>
-        </div>
-
-        <div class="skills-carousel reveal" id="skillsCarousel">
-          <div class="skills-track" id="skillsTrack">
-          <article class="skill-card lift reveal" data-skill-group="languages">
-            <div class="skill-card__icon skill-card__icon--code" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 18l6-6-6-6"></path>
-                <path d="M8 6l-6 6 6 6"></path>
-              </svg>
-            </div>
-            <h3 data-i18n="skills.languages">Languages</h3>
-            <ul class="tag-list">
-              <li>TypeScript</li><li>JavaScript</li><li>Java</li>
-              <li>C++</li><li>SQL</li><li>PHP</li><li>HTML</li><li>CSS</li>
-            </ul>
-          </article>
-
-          <article class="skill-card lift reveal" data-skill-group="frameworks">
-            <div class="skill-card__icon">⚛</div>
-            <h3 data-i18n="skills.frameworks">Frameworks &amp; UI</h3>
-            <ul class="tag-list">
-              <li>React</li><li>Carbon Design System</li>
-              <li>Bootstrap</li><li>Figma</li>
-            </ul>
-          </article>
-
-          <article class="skill-card lift reveal" data-skill-group="ai">
-            <div class="skill-card__icon">✦</div>
-            <h3 data-i18n="skills.ai">AI &amp; Agentic Dev</h3>
-            <ul class="tag-list">
-              <li>Cursor AI</li><li>n8n</li><li>Hamsa</li>
-              <li>Prompt Engineering</li><li data-i18n="skills.aiTesting">AI assisted Testing</li>
-            </ul>
-          </article>
-
-          <article class="skill-card lift reveal" data-skill-group="tools">
-            <div class="skill-card__icon">⚙</div>
-            <h3 data-i18n="skills.tools">Tools &amp; Platforms</h3>
-            <ul class="tag-list">
-              <li>JIRA</li><li>Spotfire</li><li>SQL Developer</li>
-              <li>SVN</li><li>Oracle</li>
-            </ul>
-          </article>
-
-          <article class="skill-card lift reveal" data-skill-group="data">
-            <div class="skill-card__icon">◈</div>
-            <h3 data-i18n="skills.data">Data &amp; Analysis</h3>
-            <ul class="tag-list">
-              <li>Data Visualization</li><li>Data Science</li>
-              <li>Databases</li><li>Information Retrieval</li>
-            </ul>
-          </article>
-
-          <article class="skill-card lift reveal" data-skill-group="ways">
-            <div class="skill-card__icon">◎</div>
-            <h3 data-i18n="skills.ways">Ways of working</h3>
-            <ul class="tag-list">
-              <li>Agile / Scrum</li><li>Code Review</li>
-              <li>Unit &amp; Integration Testing</li><li data-i18n="skills.aoda">Accessibility (AODA)</li>
-            </ul>
-          </article>
+          <div class="work-controls" hidden>
+            <span class="work-count" aria-live="polite" aria-atomic="true">01 / 02</span>
           </div>
         </div>
-        <div
-          class="skills-meter"
-          id="skillsMeter"
-          role="scrollbar"
-          aria-controls="skillsCarousel"
-          aria-orientation="horizontal"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-          tabindex="0"
-          data-i18n-attr="aria-label:skills.scrollbar"
-        >
-          <div class="skills-meter__track">
-            <div class="skills-meter__thumb" data-skills-thumb></div>
-            <div class="skills-meter__thumb skills-meter__thumb--ghost" data-skills-thumb-ghost></div>
+        <div class="work-gallery">
+          <div class="work-track" hidden>
+            <button type="button" class="work-planet" aria-controls="terra-back" aria-haspopup="dialog" aria-expanded="false">
+              <span class="planet-surface"><img loading="lazy" draggable="false" width="1120" height="1120" src="assets/recordings/earth.webp" alt=""></span>
+              <span class="planet-title">Terra</span>
+              <span class="planet-hint" data-i18n="projects.view">View project</span>
+            </button>
+            <button type="button" class="work-planet" aria-controls="lumen-back" aria-haspopup="dialog" aria-expanded="false">
+              <span class="planet-surface"><img loading="lazy" draggable="false" width="1120" height="1120" src="assets/recordings/pearl.webp" alt=""></span>
+              <span class="planet-title">Lumen Well</span>
+              <span class="planet-hint" data-i18n="projects.view">View project</span>
+            </button>
           </div>
+          <dialog class="project-modal" data-lenis-prevent id="terra-back" aria-labelledby="terra-name">
+            <div class="work-row">
+              <button class="work-close" type="button" autofocus><span data-i18n="projects.close">Close project</span><span aria-hidden="true">×</span></button>
+              <div class="work-preview">
+                <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.terraAction">
+                  <video muted loop playsinline preload="auto" aria-hidden="true"
+                    poster="assets/recordings/terra.webp?v=20270101demo1" src="assets/recordings/terra.mp4?v=20270101demo1"></video>
+                </a>
+              </div>
+              <div class="work-copy">
+                <p class="work-category" data-i18n="projects.terraKicker">Data visualization</p>
+                <h3 id="terra-name">Terra</h3>
+                <p data-i18n="projects.terraDesc">Explore recent earthquakes on a 3D globe. Compare events and follow clusters as they form over time.</p>
+                <p class="work-stack">Three.js · GLSL · USGS GeoJSON</p>
+                <div class="work-links">
+                  <a href="../projects/terra/" target="_blank" rel="noopener" data-i18n="projects.terraAction">Launch Terra</a>
+                  <a href="https://github.com/seif739/seif739.github.io/tree/main/projects/terra" target="_blank" rel="noopener" data-i18n="projects.source">Source code</a>
+                </div>
+                <details>
+                  <summary data-i18n="projects.notes">How I built it</summary>
+                  <p data-i18n="projects.terraNote">I mapped USGS earthquake coordinates onto a sphere and grouped nearby events using time and distance limits that vary with magnitude. The clusters highlight possible sequences without labelling every nearby quake an aftershock.</p>
+                </details>
+              </div>
+            </div>
+          </dialog>
+          <dialog class="project-modal" data-lenis-prevent id="lumen-back" aria-labelledby="lumen-name">
+            <div class="work-row">
+              <button class="work-close" type="button" autofocus><span data-i18n="projects.close">Close project</span><span aria-hidden="true">×</span></button>
+              <div class="work-preview">
+                <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n-attr="aria-label:projects.lumenAction">
+                  <video muted loop playsinline preload="auto" aria-hidden="true"
+                    poster="assets/recordings/lumen-well.webp?v=20270101demo1" src="assets/recordings/lumen-well.mp4?v=20270101demo1"></video>
+                </a>
+              </div>
+              <div class="work-copy">
+                <p class="work-category" data-i18n="projects.lumenKicker">Physics puzzle</p>
+                <h3 id="lumen-name">Lumen Well</h3>
+                <p data-i18n="projects.lumenDesc">Guide a glass pearl through eleven chambers. Each move brings the board to life with light and sound.</p>
+                <p class="work-stack">Three.js · GLSL · JavaScript</p>
+                <div class="work-links">
+                  <a href="../projects/lumen-well/" target="_blank" rel="noopener" data-i18n="projects.lumenAction">Play Lumen Well</a>
+                  <a href="https://github.com/seif739/seif739.github.io/tree/main/projects/lumen-well" target="_blank" rel="noopener" data-i18n="projects.source">Source code</a>
+                </div>
+                <details>
+                  <summary data-i18n="projects.notes">How I built it</summary>
+                  <p data-i18n="projects.lumenNote">I built the pearl’s lighting with custom shaders. To keep the first move smooth, I set a pixel budget before play starts so the renderer can reuse its buffers when the opening scene ends.</p>
+                </details>
+              </div>
+            </div>
+          </dialog>
         </div>
       </div>
     </section>
@@ -442,9 +340,8 @@
     <section class="section" id="experience">
       <div class="container">
         <div class="section__head reveal">
-          <span class="section__index">03</span>
-          <h2 class="section__title" data-i18n="experience.title">Experience</h2>
-          <p class="section__subtitle" data-i18n="experience.subtitle">Where I've built and shipped real software.</p>
+          <span class="section__index">02</span>
+          <h2 class="section__title" data-i18n="experience.title">Experience &amp; education</h2>
         </div>
 
         <div class="timeline-wrap">
@@ -463,17 +360,15 @@
                   </a>
                 </div>
                 <div class="timeline__meta">
-                  <span class="timeline__date" data-i18n="experience.job1Date">May 2026 to Sep 2026</span>
-                  <span class="chip chip--latest chip--live" data-i18n="experience.latest">Latest</span>
+                  <span class="timeline__date" data-i18n="experience.job1Date">May – Sep 2026</span>
                 </div>
               </div>
-              <h3 class="timeline__role" data-i18n="experience.job1Role">Software Engineering Coop</h3>
+              <h3 class="timeline__role" data-i18n="experience.job1Role">Software Engineering Co-op</h3>
               <p class="timeline__org" data-i18n="experience.job1Org">PDF Solutions · Aurora</p>
               <ul class="timeline__points">
-                <li data-i18n="experience.job1d1">Implemented Aurora’s authentication login page in TypeScript, including UI, multi-provider identity support, and single sign-on for a time-sensitive client deliverable.</li>
-                <li data-i18n="experience.job1d2">Fixed front-end visualization bugs across large industrial datasets by tracing data flow and shipping maintainable solutions.</li>
-                <li data-i18n="experience.job1d3">Designed and delivered solutions to production issues end to end, validating fixes across environments, documenting changes, and reviewing teammates' pull requests.</li>
-                <li data-i18n="experience.job1d4">Collaborated on a remote distributed product team using Jira, GitHub, Microsoft Teams, and Docker, with daily syncs and clear written communication.</li>
+                <li data-i18n="experience.job1d1">Built Aurora’s sign-in page in TypeScript with support for multiple identity providers and single sign-on.</li>
+                <li data-i18n="experience.job1d2">Traced data through the front end to fix visualization bugs affecting large industrial datasets.</li>
+                <li data-i18n="experience.job1d3">Verified production fixes across environments and reviewed teammates’ pull requests.</li>
               </ul>
             </div>
           </li>
@@ -488,15 +383,15 @@
                   </a>
                 </div>
                 <div class="timeline__meta">
-                  <span class="timeline__date" data-i18n="experience.job2Date">May 2025 to Sep 2025</span>
+                  <span class="timeline__date" data-i18n="experience.job2Date">May – Sep 2025</span>
                 </div>
               </div>
-              <h3 class="timeline__role" data-i18n="experience.job2Role">AI Workflow Developer Coop</h3>
+              <h3 class="timeline__role" data-i18n="experience.job2Role">AI Workflow Developer Co-op</h3>
               <p class="timeline__org" data-i18n="experience.job2Org">Progineer Technologies</p>
               <ul class="timeline__points">
-                <li data-i18n="experience.job2d1">Designed an AI agent workflow using n8n and Hamsa for a conversational booking and email parsing system.</li>
-                <li data-i18n="experience.job2d2">Built speech to text, email confirmation extraction, and appointment verification with webhook integrations.</li>
-                <li data-i18n="experience.job2d3">Engineered and tested prompts to improve natural language understanding and reduce logic errors.</li>
+                <li data-i18n="experience.job2d1">Built a conversational booking workflow with n8n and Hamsa.</li>
+                <li data-i18n="experience.job2d2">Connected speech recognition, email parsing and appointment verification through webhooks.</li>
+                <li data-i18n="experience.job2d3">Tested and refined prompts to reduce errors in the booking logic.</li>
               </ul>
             </div>
           </li>
@@ -511,15 +406,15 @@
                   </a>
                 </div>
                 <div class="timeline__meta">
-                  <span class="timeline__date" data-i18n="experience.job3Date">Jan to Apr 2024 · Sep to Dec 2024</span>
+                  <span class="timeline__date" data-i18n="experience.job3Date">Jan – Apr &amp; Sep – Dec 2024</span>
                 </div>
               </div>
-              <h3 class="timeline__role" data-i18n="experience.job3Role">Software Engineering Coop</h3>
+              <h3 class="timeline__role" data-i18n="experience.job3Role">Software Engineering Co-op</h3>
               <p class="timeline__org" data-i18n="experience.job3Org">PDF Solutions</p>
               <ul class="timeline__points">
-                <li data-i18n="experience.job3d1">Built React/TypeScript modals with data visualization features using JSON data and the Carbon Design System.</li>
-                <li data-i18n="experience.job3d2">Analyzed large datasets in Spotfire and presented findings to management during QBR meetings.</li>
-                <li data-i18n="experience.job3d3">Wrote requirements and designs in JIRA; partnered with dev and QA across Spotfire, SQL Developer, SVN, and Oracle.</li>
+                <li data-i18n="experience.job3d1">Built React and TypeScript dialogs to visualize JSON data with IBM’s Carbon Design System.</li>
+                <li data-i18n="experience.job3d2">Analyzed industrial data in Spotfire and presented findings to management at quarterly reviews.</li>
+                <li data-i18n="experience.job3d3">Documented requirements and designs in Jira with developers and QA engineers.</li>
               </ul>
             </div>
           </li>
@@ -534,15 +429,14 @@
                   </a>
                 </div>
                 <div class="timeline__meta">
-                  <span class="timeline__date" data-i18n="experience.eduDate">Sep 2022 to 2027</span>
-                  <span class="chip chip--current chip--live" data-i18n="experience.current">Current</span>
+                  <span class="timeline__date" data-i18n="experience.eduDate">Sep 2022 – Winter 2027</span>
                 </div>
               </div>
-              <h3 class="timeline__role" data-i18n="experience.eduRole">B.A.Sc. Software Engineering (Coop)</h3>
+              <h3 class="timeline__role" data-i18n="experience.eduRole">B.A.Sc. in Software Engineering (Co-op)</h3>
               <p class="timeline__org" data-i18n="experience.eduOrg">University of Ottawa</p>
               <ul class="timeline__points">
-                <li data-i18n="experience.eduD1">Merit &amp; Admission Scholarship recipient.</li>
-                <li data-i18n="experience.eduD2">Coursework: Data Structures &amp; Algorithms, Databases, Data Science, Operating Systems, UI Design, Software Quality Assurance.</li>
+                <li data-i18n="experience.eduD1">Received admission and merit scholarships.</li>
+                <li data-i18n="experience.eduD2">Coursework in algorithms, databases, operating systems, interface design and software quality assurance.</li>
               </ul>
             </div>
           </li>
@@ -554,239 +448,79 @@
     <section class="section section--alt" id="testimonials">
       <div class="container">
         <div class="section__head reveal">
-          <span class="section__index">04</span>
+          <span class="section__index" aria-hidden="true">03</span>
           <h2 class="section__title" data-i18n="testimonials.title">Employer feedback</h2>
-          <p class="section__subtitle" data-i18n="testimonials.subtitle">Coop evaluation highlights from engineers and managers I've worked with.</p>
         </div>
+        <div class="feedback-grid">
+          <figure>
+            <blockquote data-i18n="testimonials.t2">He was effective remotely, very productive, pushed through challenges, and followed through every time.</blockquote>
+            <figcaption>
+              <strong>Jeff Reilander</strong>
+              <span data-i18n="testimonials.t2Role">Software Development Leader &amp; Full-Stack Engineer</span>
+              PDF Solutions
+            </figcaption>
+          </figure>
+          <figure>
+            <blockquote data-i18n="testimonials.t1">He shows he can think out of the box and use the latest technologies efficiently.</blockquote>
+            <figcaption>
+              <strong>Hazem Jaouni</strong>
+              <span data-i18n="testimonials.t1Role">Director of Software Development</span>
+              PDF Solutions
+            </figcaption>
+          </figure>
+          <figure>
+            <blockquote data-i18n="testimonials.t3">We very much enjoyed and valued having Seif working with us, it was a good experience for us and his work moved us forward in a number of areas.</blockquote>
+            <figcaption>
+              <strong>Ken Harris</strong>
+              <span data-i18n="testimonials.t3Role">Senior Director of Product Management</span>
+              PDF Solutions
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
 
-        <div class="testimonial-carousel reveal" id="testimonialCarousel">
-          <div class="testimonial-carousel__viewport">
-            <div class="testimonial-carousel__frame lift" id="testimonialFrame">
-              <article class="testimonial-slide is-active" id="testimonial-0" role="tabpanel" aria-labelledby="testimonial-tab-0" aria-hidden="false">
-                <span class="testimonial-slide__quote" aria-hidden="true">“</span>
-                <div class="testimonial-slide__content">
-                  <p class="testimonial-slide__text" data-i18n="testimonials.t1">
-                    Seif showed real growth during his internship. He is starting to have more
-                    confidence researching and proposing designs and solutions to the tasks he
-                    is given. He shows he can think out of the box and use the latest
-                    technologies efficiently.
-                  </p>
-                </div>
-                <footer class="testimonial-slide__footer">
-                  <div class="testimonial-slide__attribution">
-                    <img class="testimonial-slide__logo" src="assets/logos/pdf-solutions.webp?v=4" alt="PDF Solutions" width="140" height="32" decoding="async" loading="lazy" />
-                    <div class="testimonial-slide__who">
-                      <span class="testimonial-slide__name">Hazem Jaouni</span>
-                      <span class="testimonial-slide__role" data-i18n="testimonials.t1Role">Director of Software Development</span>
-                    </div>
-                    <p class="testimonial-slide__meta" data-i18n="testimonials.t1Eval">Coop employer evaluation</p>
-                  </div>
-                </footer>
-              </article>
-
-              <article class="testimonial-slide" id="testimonial-1" role="tabpanel" aria-labelledby="testimonial-tab-1" aria-hidden="true">
-                <span class="testimonial-slide__quote" aria-hidden="true">“</span>
-                <div class="testimonial-slide__content">
-                  <p class="testimonial-slide__text" data-i18n="testimonials.t2">
-                    Seif took on the coop role with the same vigor and completeness that we would
-                    expect of any other employee at PDF Solutions where expectations are high.
-                    He was effective remotely, very productive, pushed through challenges, and
-                    followed through every time.
-                  </p>
-                </div>
-                <footer class="testimonial-slide__footer">
-                  <div class="testimonial-slide__attribution">
-                    <img class="testimonial-slide__logo" src="assets/logos/pdf-solutions.webp?v=4" alt="PDF Solutions" width="140" height="32" decoding="async" loading="lazy" />
-                    <div class="testimonial-slide__who">
-                      <span class="testimonial-slide__name">Jeff Reilander</span>
-                      <span class="testimonial-slide__role" data-i18n="testimonials.t2Role">Software Development Leader &amp; Full-Stack Engineer</span>
-                    </div>
-                    <p class="testimonial-slide__meta" data-i18n="testimonials.t2Eval">Coop employer evaluation</p>
-                  </div>
-                </footer>
-              </article>
-
-              <article class="testimonial-slide" id="testimonial-2" role="tabpanel" aria-labelledby="testimonial-tab-2" aria-hidden="true">
-                <span class="testimonial-slide__quote" aria-hidden="true">“</span>
-                <div class="testimonial-slide__content">
-                  <p class="testimonial-slide__text" data-i18n="testimonials.t3">
-                    We very much enjoyed and valued having Seif working with us, it was a good
-                    experience for us and his work moved us forward in a number of areas.
-                  </p>
-                </div>
-                <footer class="testimonial-slide__footer">
-                  <div class="testimonial-slide__attribution">
-                    <img class="testimonial-slide__logo" src="assets/logos/pdf-solutions.webp?v=4" alt="PDF Solutions" width="140" height="32" decoding="async" loading="lazy" />
-                    <div class="testimonial-slide__who">
-                      <span class="testimonial-slide__name">Ken Harris</span>
-                      <span class="testimonial-slide__role" data-i18n="testimonials.t3Role">Senior Director of Product Management</span>
-                    </div>
-                    <p class="testimonial-slide__meta" data-i18n="testimonials.t3Eval">Coop employer evaluation</p>
-                  </div>
-                </footer>
-              </article>
-            </div>
-          </div>
-
-          <div class="testimonial-carousel__controls">
-            <button type="button" class="carousel-btn carousel-btn--prev" data-i18n-attr="aria-label:testimonials.prev">
-              <span aria-hidden="true">←</span>
-            </button>
-
-            <div class="carousel-dots" role="tablist" data-i18n-attr="aria-label:testimonials.list">
-              <button type="button" class="carousel-dot is-active" id="testimonial-tab-0" role="tab" aria-selected="true" aria-controls="testimonial-0" data-slide="0">
-                <span class="sr-only">Hazem Jaouni</span>
-              </button>
-              <button type="button" class="carousel-dot" id="testimonial-tab-1" role="tab" aria-selected="false" aria-controls="testimonial-1" data-slide="1">
-                <span class="sr-only">Jeff Reilander</span>
-              </button>
-              <button type="button" class="carousel-dot" id="testimonial-tab-2" role="tab" aria-selected="false" aria-controls="testimonial-2" data-slide="2">
-                <span class="sr-only">Ken Harris</span>
-              </button>
-            </div>
-
-            <button type="button" class="carousel-btn carousel-btn--next" data-i18n-attr="aria-label:testimonials.next">
-              <span aria-hidden="true">→</span>
-            </button>
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="section__index" aria-hidden="true">04</span>
+          <h2 class="section__title" data-i18n="about.title">About me</h2>
+        </div>
+        <div class="bio">
+          <img src="assets/profile.webp?v=2" alt="Seif Al Qutob" width="640" height="800" loading="lazy" />
+          <div>
+            <p data-i18n="about.p1">I’m Seif, a software engineering student at the University of Ottawa. Across four co-op terms, I’ve built tools for exploring industrial data, implemented single sign-on and connected voice and email in a booking system.</p>
+            <p data-i18n="about.p2">I’m drawn to interfaces that make complex systems easier to understand. At work, that means helping people read large datasets. In Terra, it means showing how earthquakes unfold across time and distance.</p>
+            <p class="bio-facts"><span data-i18n="about.location">Ottawa, Canada</span><span data-i18n="about.languages">English · French · Arabic</span></p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="projects">
+    <section class="section section--alt" id="skills">
       <div class="container">
         <div class="section__head reveal">
-          <span class="section__index">05</span>
-          <h2 class="section__title" data-i18n="projects.title">Projects</h2>
-          <p class="section__subtitle" data-i18n="projects.subtitle">Selected work I can share today.</p>
+          <span class="section__index" aria-hidden="true">05</span>
+          <h2 class="section__title" data-i18n="skills.title">Technical skills</h2>
         </div>
-
-        <div class="projects projects--showcase">
-          <a class="project-card project-card--terra project-card--featured lift reveal" href="../projects/terra/" target="_blank" rel="noopener">
-            <div class="terra-cover" aria-hidden="true">
-              <span class="terra-cover__horizon"></span>
-              <span class="terra-cover__orbit terra-cover__orbit--one"></span>
-              <span class="terra-cover__orbit terra-cover__orbit--two"></span>
-              <span class="terra-cover__globe">
-                <span class="terra-cover__atmosphere"></span>
-                <span class="terra-cover__surface"></span>
-                <span class="terra-cover__event terra-cover__event--one"></span>
-                <span class="terra-cover__event terra-cover__event--two"></span>
-                <span class="terra-cover__event terra-cover__event--three"></span>
-              </span>
-              <span class="terra-cover__glint"></span>
-            </div>
-            <div class="project-card__top">
-              <span class="project-card__badge project-card__badge--live project-card__badge--terra" data-i18n="projects.live">Live</span>
-              <span class="project-card__launch project-card__launch--terra">
-                <span data-i18n="projects.explore">Explore</span>
-                <span class="project-card__morph" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="14" height="14" focusable="false">
-                    <defs>
-                      <path class="project-card__morph-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 12h8M12 7l5 5-5 5" />
-                    </defs>
-                    <circle class="project-card__morph-shape" cx="12" cy="12" r="3.25" fill="currentColor" />
-                  </svg>
-                </span>
-              </span>
-            </div>
-            <div class="project-card__content">
-              <p class="project-card__kicker project-card__kicker--terra" data-i18n="projects.p3Kicker">Live seismic intelligence</p>
-              <h3 class="project-card__title" data-i18n="projects.p3Title">Terra</h3>
-              <p class="project-card__desc" data-i18n="projects.p3Desc">A live seismic globe that turns earthquake data into cinematic exploration, from border fly-bys to animated quake clusters.</p>
-              <ul class="project-card__stack tag-list">
-                <li>Three.js</li><li>GLSL</li><li>Web Audio</li>
-              </ul>
-            </div>
-          </a>
-
-          <a class="project-card project-card--lumen lift reveal" href="../projects/lumen-well/" target="_blank" rel="noopener">
-            <div class="lumen-cover" aria-hidden="true">
-              <span class="lumen-cover__grid"></span>
-              <span class="lumen-cover__well lumen-cover__well--outer"></span>
-              <span class="lumen-cover__well lumen-cover__well--inner"></span>
-              <span class="lumen-cover__bridge"></span>
-              <span class="lumen-cover__pearl"></span>
-              <span class="lumen-cover__sheen"></span>
-            </div>
-            <div class="project-card__top">
-              <span class="project-card__badge project-card__badge--lumen" data-i18n="projects.new">New experiment</span>
-              <span class="project-card__launch project-card__launch--lumen">
-                <span data-i18n="projects.play">Play</span>
-                <span class="project-card__morph" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="14" height="14" focusable="false">
-                    <defs>
-                      <path class="project-card__morph-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 12h8M12 7l5 5-5 5" />
-                    </defs>
-                    <circle class="project-card__morph-shape" cx="12" cy="12" r="3.25" fill="currentColor" />
-                  </svg>
-                </span>
-              </span>
-            </div>
-            <div class="project-card__content">
-              <p class="project-card__kicker project-card__kicker--lumen" data-i18n="projects.p2Kicker">Cinematic physics puzzle</p>
-              <h3 class="project-card__title" data-i18n="projects.p2Title">Lumen Well</h3>
-              <p class="project-card__desc" data-i18n="projects.p2Desc">Guide a living glass pearl through eleven cinematic chambers with responsive sound and handcrafted shaders.</p>
-              <ul class="project-card__stack tag-list">
-                <li>Three.js</li><li>Physics</li><li>GLSL</li>
-              </ul>
-            </div>
-          </a>
-        </div>
-
-        <p class="projects__note reveal" data-i18n-html="projects.note">
-          Two interactive worlds exploring live data, atmosphere, and physics. Explore my
-          <a href="https://www.linkedin.com/in/seif-al-qutob/" target="_blank" rel="noopener">LinkedIn</a>
-          for the full story.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="resume">
-      <div class="container">
-        <div class="section__head reveal">
-          <span class="section__index">06</span>
-          <h2 class="section__title" data-i18n="resume.title">Résumé</h2>
-          <p class="section__subtitle" data-i18n="resume.subtitle">The full story · read it inline or grab a copy.</p>
-        </div>
-
-        <div class="resume-panel reveal">
-          <div class="resume__toolbar">
-            <button type="button" class="lang-toggle resume__lang-toggle" id="resumeLangToggle" data-i18n-attr="aria-label:resume.langLabel">
-              <span class="lang-toggle__thumb" aria-hidden="true"></span>
-              <span class="lang-toggle__opt is-active" data-lang="en">EN</span>
-              <span class="lang-toggle__opt" data-lang="fr">FR</span>
-            </button>
-            <div class="resume__actions resume__actions--en">
-              <a class="btn btn--primary btn--shine" href="assets/Seif-Al-Qutob-CV.pdf?v=20260909copy" download="Seif-Al-Qutob-CV.pdf" data-i18n="resume.download">Download PDF</a>
-              <a class="btn btn--ghost" href="resume.html" target="_blank" rel="noopener" data-i18n="resume.openTab">Open in new tab</a>
-            </div>
-            <div class="resume__actions resume__actions--fr">
-              <a class="btn btn--primary btn--shine" href="assets/Seif-Al-Qutob-CV-FR.pdf?v=20260909copy" download="Seif-Al-Qutob-CV-FR.pdf" data-i18n="resume.downloadFr">Télécharger le PDF</a>
-              <a class="btn btn--ghost" href="resume-fr.html" target="_blank" rel="noopener" data-i18n="resume.openTabFr">Ouvrir dans un nouvel onglet</a>
-            </div>
+        <dl class="toolkit">
+          <div>
+            <dt data-i18n="skills.ui">Web interfaces</dt>
+            <dd>React, TypeScript, JavaScript, HTML, CSS, Carbon Design System</dd>
           </div>
-
-          <div class="resume resume--en">
-            <div class="resume__frame">
-              <iframe src="assets/Seif-Al-Qutob-CV.pdf?v=20260909copy#view=FitH&amp;toolbar=0" title="Seif Al Qutob · full résumé (PDF)" loading="lazy"></iframe>
-              <p class="resume__fallback">
-                <span data-i18n="resume.fallback">Can't see the résumé?</span>
-                <a href="resume.html" target="_blank" rel="noopener" data-i18n="resume.fallbackLink">Open the PDF directly.</a>
-              </p>
-            </div>
+          <div>
+            <dt data-i18n="skills.data">Data &amp; automation</dt>
+            <dd>SQL, Oracle, Spotfire, n8n, Hamsa</dd>
           </div>
-
-          <div class="resume resume--fr">
-            <div class="resume__frame">
-              <iframe src="assets/Seif-Al-Qutob-CV-FR.pdf?v=20260909copy#view=FitH&amp;toolbar=0" title="Seif Al Qutob · CV (Français)" loading="lazy"></iframe>
-              <p class="resume__fallback">
-                <span data-i18n="resume.fallbackFr">Le CV ne s'affiche pas?</span>
-                <a href="resume-fr.html" target="_blank" rel="noopener" data-i18n="resume.fallbackLinkFr">Ouvrir le PDF directement.</a>
-              </p>
-            </div>
+          <div>
+            <dt data-i18n="skills.graphics">Interactive graphics</dt>
+            <dd>Three.js, WebGL, GLSL, GSAP, Web Audio</dd>
           </div>
-        </div>
+          <div>
+            <dt data-i18n="skills.tools">Development tools</dt>
+            <dd>Git, GitHub, Docker, Jira, SVN</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
@@ -794,12 +528,9 @@
       <div class="container">
         <div class="contact lift reveal">
           <div class="contact__glow" aria-hidden="true"></div>
-          <span class="section__index section__index--center">07</span>
-          <h2 class="contact__title" data-i18n="contact.title">Let's build something great</h2>
-          <p class="contact__lead" data-i18n="contact.lead">
-            I'm looking for a full-time software engineering role after I graduate in Winter 2027.
-            If you're hiring new grads for frontend or full-stack work, I'd love to hear from you.
-          </p>
+          <span class="section__index section__index--center">06</span>
+          <h2 class="contact__title" data-i18n="contact.title">Get in touch</h2>
+          <p class="contact__lead" data-i18n="contact.lead">I’m looking for a full-time frontend or full-stack role after I graduate in winter 2027. If you’re hiring, I’d love to hear from you.</p>
 
           <div class="contact__actions">
             <a href="mailto:salqu009@uottawa.ca" class="btn btn--primary btn--shine contact__btn">
@@ -807,14 +538,10 @@
                 <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                 <path d="m22 7-10 7L2 7"></path>
               </svg>
-              <span data-i18n="contact.hello">Say hello</span>
+              <span data-i18n="contact.hello">Email me</span>
             </a>
-            <a href="https://www.linkedin.com/in/seif-al-qutob/" target="_blank" rel="noopener" class="btn btn--ghost contact__btn">
-              <svg class="contact__btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1-.004-4.125 2.062 2.062 0 0 1 .004 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-              </svg>
-              <span>LinkedIn</span>
-            </a>
+            <a href="assets/Seif-Al-Qutob-CV.pdf?v=20260909copy" target="_blank" rel="noopener" class="btn btn--ghost contact__btn" lang="en">Résumé (EN)</a>
+            <a href="assets/Seif-Al-Qutob-CV-FR.pdf?v=20260909copy" target="_blank" rel="noopener" class="btn btn--ghost contact__btn" lang="fr">CV (FR)</a>
           </div>
 
           <div class="contact__grid">
@@ -885,7 +612,7 @@
     </section>
   </main>
 
-  <a href="#about" class="scroll-hint" id="scrollHint" data-i18n-attr="aria-label:scroll.toAbout">
+  <a href="#projects" class="scroll-hint" id="scrollHint" data-i18n-attr="aria-label:scroll.toWork">
     <span class="scroll-hint__mouse"></span>
     <span class="scroll-hint__text" data-i18n="scroll.hint">Scroll</span>
   </a>
@@ -898,113 +625,14 @@
     </div>
   </footer>
 
-  <div class="profile-modal" id="profileModal" hidden>
-    <div class="profile-modal__backdrop" data-profile-close tabindex="-1" aria-hidden="true"></div>
-    <aside class="profile-modal__panel" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" tabindex="-1">
-      <div class="profile-modal__shine" aria-hidden="true"></div>
-      <button type="button" class="profile-modal__close" data-profile-close data-i18n-attr="aria-label:profile.closeLabel">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12"></path>
-        </svg>
-      </button>
-
-      <div class="profile-modal__hero">
-        <div class="profile-modal__media">
-          <img src="assets/profile.webp?v=2" alt="Seif Al Qutob" class="profile-modal__photo" width="640" height="800" decoding="async" loading="lazy" />
-        </div>
-        <div class="profile-modal__intro">
-          <p class="profile-modal__status">
-            <span class="profile-modal__status-dot" aria-hidden="true"></span>
-            <span data-i18n="profile.status">Looking for a job · 2027</span>
-          </p>
-          <h2 class="profile-modal__title" id="profileModalTitle">Seif Al Qutob</h2>
-          <p class="profile-modal__role" data-i18n="profile.role">Software Engineering · uOttawa</p>
-        </div>
-      </div>
-
-      <div class="profile-modal__body">
-        <p class="profile-modal__msg" data-i18n="profile.msg">
-          Four co-op terms · frontend, auth, and data UI · looking for a full-time role after I graduate.
-        </p>
-
-        <div class="profile-modal__block">
-          <p class="profile-modal__label" data-i18n="profile.picksLabel">Start with</p>
-          <div class="profile-modal__picks" data-i18n-attr="aria-label:profile.picksAria">
-            <a href="#projects" class="profile-modal__pick" data-profile-close>
-              <span class="profile-modal__pick-kicker" data-i18n="profile.pickWorkKicker">Build</span>
-              <span class="profile-modal__pick-title" data-i18n="profile.pickWorkTitle">See what I ship</span>
-              <span class="profile-modal__pick-sub" data-i18n="profile.pickWorkSub">Live projects and demos</span>
-            </a>
-            <a href="#experience" class="profile-modal__pick" data-profile-close>
-              <span class="profile-modal__pick-kicker" data-i18n="profile.pickPathKicker">Path</span>
-              <span class="profile-modal__pick-title" data-i18n="profile.pickPathTitle">Follow the timeline</span>
-              <span class="profile-modal__pick-sub" data-i18n="profile.pickPathSub">Internships and impact</span>
-            </a>
-            <a href="resume.html" class="profile-modal__pick" target="_blank" rel="noopener">
-              <span class="profile-modal__pick-kicker" data-i18n="profile.pickResumeKicker">PDF</span>
-              <span class="profile-modal__pick-title" data-i18n="profile.pickResumeTitle">Open the résumé</span>
-              <span class="profile-modal__pick-sub" data-i18n="profile.pickResumeSub">Full CV in a new tab</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="profile-modal__block">
-          <p class="profile-modal__label" data-i18n="profile.connectLabel">Quick connect</p>
-          <div class="profile-modal__connect">
-            <button type="button" class="profile-modal__connect-btn" data-copy-value="salqu009@uottawa.ca" data-i18n-attr="aria-label:contact.copyEmail">
-              <span class="profile-modal__connect-icon profile-modal__connect-icon--email" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                  <path d="m22 7-10 7L2 7"></path>
-                </svg>
-              </span>
-              <span data-i18n="profile.connectEmail">Copy email</span>
-            </button>
-            <a class="profile-modal__connect-btn" href="https://www.linkedin.com/in/seif-al-qutob/" target="_blank" rel="noopener">
-              <span class="profile-modal__connect-icon profile-modal__connect-icon--linkedin" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1-.004-4.125 2.062 2.062 0 0 1 .004 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                </svg>
-              </span>
-              <span>LinkedIn</span>
-            </a>
-            <a class="profile-modal__connect-btn" href="https://github.com/seif739" target="_blank" rel="noopener">
-              <span class="profile-modal__connect-icon profile-modal__connect-icon--github" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-                </svg>
-              </span>
-              <span>GitHub</span>
-            </a>
-          </div>
-          <p class="profile-modal__copy-toast" id="profileCopyToast" aria-live="polite"></p>
-        </div>
-
-        <a href="#contact" class="profile-modal__cta" data-profile-close>
-          <span class="profile-modal__cta-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-              <path d="m22 7-10 7L2 7"></path>
-            </svg>
-          </span>
-          <span data-i18n="profile.ctaContact">Say hello</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <p class="profile-modal__esc" data-i18n-html="profile.escHint">Press <kbd>Esc</kbd> to close</p>
-      </div>
-    </aside>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js" defer></script>
-  <script src="js/i18n.js?v=20261005dark1" defer></script>
+  <script src="js/i18n.js?v=20261230worlds1" defer></script>
   <script src="js/site-intro.js?v=20261005perf2" defer></script>
-  <script src="js/main.js?v=20261005perf2" defer></script>
-  <script src="js/scroll-cinematic.js?v=20261005perf2" defer></script>
+  <script src="js/main.js?v=20261230worlds1" defer></script>
+  <script src="js/scroll-cinematic.js?v=20261230structure4" defer></script>
   <script type="module" src="js/hero-text.js?v=20261005perf2"></script>
-  <script type="module" src="js/hero-scene.js?v=20261005perf2"></script>
-  <script src="js/project-morph.js?v=20260915morph1" defer></script>
+  <script type="module" src="js/hero-scene.js?v=20261230worlds1"></script>
 </body>
 </html>
