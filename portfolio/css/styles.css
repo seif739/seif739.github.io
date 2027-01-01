@@ -149,6 +149,12 @@ body::-webkit-scrollbar { display: none; width: 0; height: 0; }
   background: var(--ambient-bg);
   transition: background .35s var(--ease), opacity .48s var(--ease);
 }
+/* Leave room for the existing 4% scroll parallax. */
+.bg-ambient:has(.ambient-wave) { inset: -5% 0; }
+.bg-ambient:has(.ambient-wave)::before,
+.bg-ambient:has(.ambient-wave)::after { display: none; }
+.ambient-wave { display: block; width: 100%; height: 100%; }
+
 .bg-ambient::after {
   content: "";
   position: absolute;
@@ -962,6 +968,9 @@ body.profile-modal-open .nav__brand {
 }
 /* Keep class for JS compatibility; shimmer retired for solid editorial type */
 .hero__name--shimmer { color: var(--text); }
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero__name--shimmer { background-image: none !important; }
+}
 .hero__role {
   margin-top: 22px;
   max-width: 34em;
