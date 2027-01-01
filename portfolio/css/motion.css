@@ -65,7 +65,7 @@ html.site-intro-pending { overflow: hidden; }
   opacity: 0;
 }
 .orbital-light:last-child { --tint: 255 185 104; }
-.orbital-light::before, .orbital-light i {
+.orbital-light::before {
   position: absolute;
   content: "";
   border-radius: 50%;
@@ -77,30 +77,12 @@ html.site-intro-pending { overflow: hidden; }
   background: radial-gradient(circle, white 2%, rgb(var(--tint)) 4%, rgb(var(--tint) / .35) 13%, transparent 65%);
 }
 .is-landing .orbital-light { opacity: 1; }
-.is-rippling .orbital-light::before { animation: impact .95s ease-out both; }
+.is-fading .orbital-light::before { animation: impact .95s ease-out both; }
 @keyframes impact {
-  18% { transform: scale(1.6); }
-  to { transform: scale(3); opacity: 0; }
+  18% { transform: scale(1.2); }
+  to { transform: scale(1.5); opacity: 0; }
 }
 
-/* Elliptical waves propagate along Terra's horizon, circular ones around Lumen. */
-.orbital-light i {
-  opacity: 0;
-  width: min(90vw, 860px);
-  height: min(23vw, 205px);
-  background: radial-gradient(ellipse closest-side, transparent 78%, rgb(var(--tint) / .45) 93%, transparent);
-  border: 1px solid rgb(var(--tint) / .88);
-  box-shadow: 0 0 12px rgb(var(--tint) / .45), inset 0 0 12px rgb(var(--tint) / .44);
-}
-.orbital-light:last-child i { width: 22svh; height: 22svh; }
-.is-rippling .orbital-light i { animation: ripple 1.26s cubic-bezier(.19,.5,.4,1) both; }
-.is-rippling .orbital-light i + i { animation-delay: .22s; filter: brightness(.68); }
-@keyframes ripple {
-  from { transform: scale(.02); opacity: 0; }
-  22% { opacity: .92; }
-  60% { opacity: .46; }
-  to { transform: scale(1); opacity: 0; }
-}
 .hero--horizon .hz-scene { transition-duration: .64s; }
 @media (prefers-reduced-motion: reduce) {
   .site-intro, .site-intro-pending body::before { display: none !important; }

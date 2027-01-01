@@ -61,7 +61,7 @@
   }
 
   // The light cores stay at their destinations until Horizon submits its first
-  // frame. Keep both wave fronts independent of the fading cores.
+  // frame. The world shaders take over from here.
   function land() {
     if (signal.aborted) return;
     clearTimeout(deadline);
@@ -74,8 +74,8 @@
     function impact() {
       clearTimeout(deadline);
       stage.removeEventListener("worlds:visible", impact);
-      overlay.classList.add("is-rippling");
-      deadline = setTimeout(finish, 1550);
+      overlay.classList.add("is-fading");
+      deadline = setTimeout(finish, 1000);
     }
     stage.addEventListener("worlds:visible", impact, { once: true, signal });
     deadline = setTimeout(impact, 1000);
@@ -123,7 +123,7 @@
     const move = (x, y, scale = 1) => `translate3d(${x}px,${y}px,0) scale(${scale})`;
 
     function position(ms) {
-      // The Blender camera pulls back for 800 ms before the name sweep.
+      // Match the original orbit timing after the opening pen stroke.
       const t = Math.min(ms * .0025, .8 + ms * .0015);
       const right = ease((t - 2.51) / .84);
       const sweep = ease((t - 3.35) / .86);

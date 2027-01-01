@@ -1,5 +1,5 @@
 /* Horizon hero · one shared WebGL canvas for Terra (night-side Earth) and Lumen (captured-light pearl). */
-import { createWorlds } from "./worlds.js?v=1";
+import { createWorlds } from "./worlds.js?v=2";
 
 const card = document.getElementById("heroStage");
 const launch = document.getElementById("heroLaunch");
@@ -132,10 +132,12 @@ async function init() {
     const { horizon, pearlX, pearlY } = card.worldTargets();
     // The camera ray through the spark is tangent to the growing globe.
     const slope = (1 - 2 * horizon / L.H) * tanHalf;
+    globeMat.uniforms.uImpact.value.set(0, 1, slope).normalize();
     L.tangentY = (CAM_Z - L.gz) * slope;
     L.gy = L.tangentY - L.R * Math.hypot(1, slope);
     L.mx = (2 * pearlX / L.W - 1) * L.halfW;
     L.my = (1 - 2 * pearlY / L.H) * L.halfH;
+    marbleMat.uniforms.uImpact.value.set(-L.mx, -L.my, CAM_Z).normalize();
     L.mr = L.halfH * 0.17;
     wake();
   }
@@ -384,6 +386,10 @@ async function init() {
     const growth = reduced ? 1 : Math.max(.012, easeOutBack(phase(tIntro, 0, 1.25)));
     const lightE = reduced ? 1 : easeInOutSine(phase(tIntro, 0, .75));
     const flash = 1 - form;
+    // Start as the cores fade and sweep past the visible rims.
+    const wave = reduced ? -1 : (tIntro - .16) / 1.52;
+    globeMat.uniforms.uWave.value = wave;
+    marbleMat.uniforms.uWave.value = wave;
     if (!wired && (reduced || tIntro > .85)) {
       wired = true;
       card.classList.add("is-wired");
