@@ -152,14 +152,9 @@ const QUAKES = [
   [36, 140], [-33, -71], [61, -150], [38, 37], [-2, 120], [36, -120], [64, -19], [19, -99],
 ];
 
-const FORM_DUR = .68;
 const MAX_DPR = 1.5;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
-const easeInOutSine = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
-const easeOutBack = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
-const phase = (t, start, dur) => clamp((t - start) / dur, 0, 1);
 function spring(s, target, dt, k = 140, c = 16) {
   s.v += ((target - s.x) * k - s.v * c) * dt;
   s.x += s.v * dt;
@@ -174,9 +169,9 @@ function hasWebGL() {
   }
 }
 
-/* Ignite the worlds under the two flares. Normal launch covers skipped intros. */
+/* Prepare both worlds behind the fade. Normal launch covers skipped intros. */
 function whenLaunched(cb) {
-  const ready = () => card.classList.contains("is-igniting") || !launch || launch.classList.contains("is-playing");
+  const ready = () => card.classList.contains("is-revealing") || !launch || launch.classList.contains("is-playing");
   if (ready()) return cb();
   const mo = new MutationObserver(() => {
     if (!ready()) return;
@@ -646,12 +641,7 @@ async function init() {
     clock += dt;
     if (introStart < 0) introStart = now;
     const tIntro = (now - introStart) / 1000;
-    const gE = reduced ? 1 : easeOutQuart(phase(tIntro, 0, .72));
-    const lightE = reduced ? 1 : easeInOutSine(phase(tIntro, 0, .64));
-    const form = reduced ? 1 : easeInOutSine(phase(tIntro, 0, FORM_DUR));
-    const mE = reduced ? 1 : 0.3 + 0.7 * easeOutBack(phase(tIntro, 0, .71));
-    const flash = 1 - form;
-    if (!wired && (reduced || tIntro > .86)) {
+    if (!wired && (reduced || tIntro > 1.61)) {
       wired = true;
       card.classList.add("is-wired");
     }
@@ -664,7 +654,7 @@ async function init() {
     const follow = Math.min(dt * 3, 1);
     ptr.sx += (ptr.x - ptr.sx) * follow;
     ptr.sy += (ptr.y - ptr.sy) * follow;
-    camera.position.set(ptr.sx * 0.35 * idle, ptr.sy * 0.2 * idle, CAM_Z + (1 - gE) * 1.6);
+    camera.position.set(ptr.sx * 0.35 * idle, ptr.sy * 0.2 * idle, CAM_Z);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
@@ -676,8 +666,7 @@ async function init() {
     setActive(drag ? drag.world : hovered || focused);
 
     const scrollP = clamp((window.__lenis ? window.__lenis.scroll : scrollY) / Math.max(L.H, 1), 0, 1);
-    globeAnchor.position.set(L.gx, L.gy - scrollP * L.R * 0.3 - (1 - gE) * L.R * 0.42, L.gz);
-    globeTilt.rotation.y = (1 - gE) * 0.9;
+    globeAnchor.position.set(L.gx, L.gy - scrollP * L.R * 0.3, L.gz);
     globeAnchor.updateMatrixWorld();
     atmosMat.uniforms.uCenter.value.setFromMatrixPosition(globeAnchor.matrixWorld);
 
@@ -686,23 +675,21 @@ async function init() {
       globeVel *= Math.pow(0.06, dt);
     }
     for (const k of ["terra", "lumen"]) glowT[k] += ((active === k ? 1 : 0) - glowT[k]) * Math.min(dt * 5, 1);
-    globeMat.uniforms.uGlow.value = (1 + glowT.terra * 0.7) * lightE;
-    globeMat.uniforms.uReveal.value = 0.15 + 0.85 * lightE;
-    atmosMat.uniforms.uGlow.value = (1 + glowT.terra * 0.8) * lightE;
+    globeMat.uniforms.uGlow.value = (1 + glowT.terra * 0.7);
+    globeMat.uniforms.uReveal.value = 1;
+    atmosMat.uniforms.uGlow.value = (1 + glowT.terra * 0.8);
 
-    const bob = reduced ? 0 : Math.sin(clock * 0.9) * L.mr * 0.08 * form;
+    const bob = reduced ? 0 : Math.sin(clock * 0.9) * L.mr * 0.08;
     marbleAnchor.position.set(L.mx, L.my + scrollP * L.halfH * 0.35 + bob, 0);
     spring(pop, active === "lumen" ? 1.07 : 1, dt);
-    marbleScale = pop.x * mE;
+    marbleScale = pop.x;
     marbleAnchor.scale.setScalar(Math.max(L.mr * marbleScale, 0.001));
-    halo.material.opacity = Math.max(Math.min(form * 1.4, 1), flash);
-    halo.scale.setScalar(3.6 * (1 + flash * 1.4));
-    marbleMat.uniforms.uForm.value = form;
+    marbleMat.uniforms.uForm.value = 1;
     spring(tilt.x, -ptr.sy * 0.35 * idle, dt, 60, 10);
     spring(tilt.y, ptr.sx * 0.45 * idle, dt, 60, 10);
     marbleTilt.rotation.set(tilt.x.x, tilt.y.x, 0);
     if (!drag || drag.world !== "lumen") {
-      marble.rotation.y += (0.16 * idle + glowT.lumen * 0.4 * idle + (1 - form) * 5 + marbleVel.x) * dt;
+      marble.rotation.y += (0.16 * idle + glowT.lumen * 0.4 * idle + marbleVel.x) * dt;
       marble.rotation.x += marbleVel.y * dt;
       marbleVel.multiplyScalar(Math.pow(0.06, dt));
     }
@@ -750,8 +737,8 @@ async function init() {
     renderer.initTexture(night);
     renderer.initTexture(water);
     await renderer.compileAsync(scene, camera);
-    // Exercise both fragment shaders on real geometry before ignition.
-    // A corner scissor can miss the meshes and defer first-use work until the burst.
+    // Exercise both fragment shaders on real geometry before the reveal.
+    // A corner scissor can miss the meshes and defer work until the fade.
     if (document.documentElement.classList.contains("site-intro-pending")) {
       globeAnchor.scale.setScalar(L.R);
       globeAnchor.position.set(L.gx, L.gy, L.gz);
