@@ -9,56 +9,92 @@
   --ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ---------- Site intro · wordmark → void ---------- */
-.site-intro {
+/* Orbital Black and the interactive hero share one heading. */
+.site-intro { display: none; }
+html.site-intro-pending { overflow: hidden; }
+.site-intro-pending body > :not(.site-intro) { visibility: hidden; }
+.site-intro-pending .hero { overflow: visible; }
+.orbital-playing #heroName { visibility: visible; }
+.hero--horizon #heroName {
+  font: italic 400 min(13vw, 112px)/1.09 "Palatino Linotype", Palatino, Georgia, serif;
+  white-space: nowrap;
+  letter-spacing: -.035em;
+  transition: none;
+}
+.hero--horizon .hero__name-wrap[data-hero-step="name"] {
+  overflow: visible;
+  opacity: 1;
+  transition: none;
+}
+.hero__tail, .hero__initial { display: inline-block; }
+.site-intro-pending body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #113746, #05141d 55%, #020509 90%);
+}
+.orbital-playing body::before { animation: nightfall 1.8s .6s both; }
+@keyframes nightfall { to { opacity: 0; } }
+
+.site-intro-pending .site-intro, .site-intro.is-landing {
+  display: block;
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: none;
-  place-items: center;
-  background: var(--bg);
-  pointer-events: none;
-}
-html.site-intro-pending .site-intro,
-html.site-intro-active .site-intro {
-  display: grid;
-  pointer-events: auto;
-}
-html.site-intro-pending,
-html.site-intro-active {
   overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
-.site-intro.is-done {
-  display: none !important;
-}
-.site-intro__word {
-  display: flex;
-  gap: 0.06em;
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 4.4vw, 2.55rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.site-intro__word span {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-.site-intro__rule {
+.orbital-metal {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  height: 1px;
+  top: 0;
+  left: 0;
+  max-width: none;
+  will-change: transform, opacity;
+  visibility: hidden;
+}
+.orbital-playing .orbital-metal { visibility: visible; }
+.orbital-light {
+  --tint: 105 191 255;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 0;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
+  height: 0;
   opacity: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-  .site-intro { display: none !important; }
+.orbital-light:last-child { --tint: 255 185 104; }
+.orbital-light::before {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.orbital-light::before {
+  width: 106px;
+  height: 106px;
+  background: radial-gradient(circle, white 2%, rgb(var(--tint)) 4%, rgb(var(--tint) / .35) 13%, transparent 65%);
+}
+.is-landing .orbital-light { opacity: 1; }
+.is-fading .orbital-light::before { animation: impact .95s ease-out both; }
+@keyframes impact {
+  18% { transform: scale(1.2); }
+  to { transform: scale(1.5); opacity: 0; }
 }
 
+.hero--horizon .hz-scene { transition-duration: .64s; }
+@media (prefers-reduced-motion: reduce) {
+  .site-intro, .site-intro-pending body::before { display: none !important; }
+}
+
+/* Fade in the atmospheric layers once the worlds have formed. */
+ html.hero-launch-active .bg-ambient { opacity: 0; }
+ html.hero-launch-active .nav,
+ html.hero-launch-active .hero--horizon .hero__cta .btn--ghost {
+   -webkit-backdrop-filter: none;
+   backdrop-filter: none;
+ }
 /* ---------- Ambient drift (transform-only, no blur) ---------- */
 .bg-ambient::before {
   content: "";
@@ -224,20 +260,11 @@ html.hero-launch-active .nav.is-launched {
     opacity 0.58s var(--ease-spring),
     transform 0.58s var(--ease-spring);
 }
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item {
+html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item:not([data-hero-step="name"]) {
   opacity: 0;
   transform: translateY(18px);
 }
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="hi"],
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="name"] {
-  transform: translateY(0);
-}
-html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="name"] .hero__name {
-  transform: translate3d(0, 105%, 0);
-}
-.hero-launch__item[data-hero-step="name"] .hero__name {
-  transition: transform 0.72s var(--ease-spring);
-}
+html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-hero-step="hi"] { transform: none; }
 
 .hero-launch.is-playing [data-hero-step="eyebrow"] {
   opacity: 1;
@@ -248,18 +275,10 @@ html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-he
   opacity: 1;
   transition-delay: 200ms;
 }
-.hero-launch.is-playing [data-hero-step="name"] {
-  opacity: 1;
-  transition-delay: 450ms;
-}
-.hero-launch.is-playing [data-hero-step="name"] .hero__name {
-  transform: none;
-  transition-delay: 520ms;
-}
 .hero-launch.is-playing [data-hero-step="role"] {
   opacity: 1;
   transform: none;
-  transition-delay: 850ms;
+  transition-delay: 80ms;
 }
 .hero-launch.is-playing [data-hero-step="lead"] {
   opacity: 1;
@@ -269,7 +288,7 @@ html.hero-launch-active .hero-launch:not(.is-playing) .hero-launch__item[data-he
 .hero-launch.is-playing [data-hero-step="actions"] {
   opacity: 1;
   transform: none;
-  transition-delay: 1180ms;
+  transition-delay: 230ms;
 }
 
 /* Name shimmer: simple loop, not synced to launch timing */

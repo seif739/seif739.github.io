@@ -11,10 +11,10 @@ const RETURN_AFTER = 2.3;
 const FREE_AFTER_MS = 1400;
 
 function split() {
-  const text = name.textContent.trim().replace(/\s+/g, " ");
-  name.setAttribute("aria-label", text);
-  name.textContent = "";
-  const chars = [];
+  const tail = name.querySelector(".hero__tail") || name;
+  const text = tail.textContent.trim();
+  tail.textContent = "";
+  const chars = Array.from(name.querySelectorAll(".hero__initial"));
   text.split(" ").forEach((word, wi, words) => {
     const w = document.createElement("span");
     w.className = "word";
@@ -26,8 +26,8 @@ function split() {
       w.append(c);
       chars.push(c);
     }
-    name.append(w);
-    if (wi < words.length - 1) name.append(" ");
+    tail.append(w);
+    if (wi < words.length - 1) tail.append(" ");
   });
   return chars.map((el, i) => ({
     el, i, hx: 0, hy: 0, w: 0, h: 0,
