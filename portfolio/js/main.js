@@ -64,15 +64,15 @@
     let opened = -1;
     let gesture;
     let transition = null;
-    let travel = 0, approach = 0;
+    let travel = 0;
     let range = 0;
     let position = 0;
-    let frame = 0;
-    let previous = 0;
+
 
     function paint(progress) {
       position = progress;
       gallery.dataset.progress = progress;
+      if (!travel) gallery.dispatchEvent(new Event("worlds:move"));
       track.scrollLeft = progress * range;
       const active = Math.round(progress * last);
       if (active !== current) {
@@ -94,56 +94,31 @@
       range = track.scrollWidth - track.clientWidth;
       section.classList.toggle("has-travel", !reducedMotion.matches && range > 0 &&
         opened === -1 && stage.offsetHeight <= innerHeight - header.offsetHeight + 2);
-      const runway = section.offsetHeight - stage.offsetHeight;
-      approach = runway * .22;
-      travel = runway - approach;
-      paint(travel ? clamp((distance() - approach) / travel) : position);
+      travel = section.offsetHeight - stage.offsetHeight;
+      paint(travel ? clamp(distance() / travel) : position);
     }
 
-    // Only the distance travelled while the stage is pinned moves the planets.
-    // Keep the page's normal scroll physics on approach and at both exits.
     function distance() {
       return header.offsetHeight - section.getBoundingClientRect().top;
     }
-    function glide(now) {
-      frame = 0;
-      if (opened !== -1 || !travel) return;
-      const delta = distance() - approach;
-      const target = clamp(delta / travel);
-      const dt = previous ? now - previous : 16;
-      const next = position + (target - position) * (1 - Math.exp(-dt / 92));
-      if (Math.abs(next - target) < .001) {
-        if (target !== position) paint(target);
-        previous = 0;
-      } else {
-        paint(next);
-        previous = now;
-        frame = requestAnimationFrame(glide);
-      }
-    }
     function followPage() {
-      if (!frame && travel && opened === -1) frame = requestAnimationFrame(glide);
+      if (!travel || opened !== -1) return;
+      const progress = clamp(distance() / travel);
+      if (position !== progress) paint(progress);
     }
+    // Lenis can advance between the native scroll event and the WebGL draw.
+    gallery.syncScroll = followPage;
     function scrollPage(top, instant) {
       if (window.__lenis) window.__lenis.scrollTo(top, { immediate: instant, duration: .62 });
       else window.scrollTo({ top, behavior: instant ? "instant" : "smooth" });
     }
     function go(index) {
       const progress = clamp(index / last);
-      if (travel) scrollPage(window.scrollY - distance() + approach + progress * travel, false);
+      if (travel) scrollPage(window.scrollY - distance() + progress * travel, false);
       else paint(progress);
     }
 
     let resumeScroll = false;
-    const loadWorlds = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      loadWorlds.disconnect();
-      import("./gallery-worlds.js?v=1")
-        .then(module => module.mountGalleryWorlds(gallery))
-        .catch(error => console.warn("Using still project artwork", error));
-    }, { rootMargin: "450px" });
-    loadWorlds.observe(gallery);
-
     function setPanel(index, visible) {
       const panel = backs[index];
       if (visible) opened = index;
@@ -180,15 +155,7 @@
       // The rendered planets have a transparent atmospheric margin.
       const diameter = start.width * .85;
       const peak = Math.min(bounds.width * .95, bounds.height * .93, diameter * 1.62);
-      const source = image.querySelector("canvas");
-      let orbit = image.querySelector("img").cloneNode();
-      if (source && gallery.classList.contains("has-worlds")) {
-        const still = document.createElement("canvas");
-        still.width = source.width;
-        still.height = source.height;
-        still.getContext("2d").drawImage(source, 0, 0);
-        orbit = still;
-      }
+      const orbit = gallery.captureWorld?.(start) || image.querySelector("img").cloneNode();
       orbit.className = "work-orbit";
       orbit.style.cssText = `left:${x - bounds.left - start.width/2}px;top:${y - bounds.top + panel.scrollTop - start.height/2}px;width:${start.width}px`;
       orbit.dataset.world = index;
@@ -350,7 +317,7 @@
       return rect.top >= header.offsetHeight - 2 && rect.bottom <= innerHeight + 2;
     }
     function moveTo(progress) {
-      if (travel) scrollPage(window.scrollY - distance() + approach + clamp(progress) * travel, true);
+      if (travel) scrollPage(window.scrollY - distance() + clamp(progress) * travel, true);
       else paint(clamp(progress));
     }
     track.addEventListener("wheel", e => {
@@ -358,7 +325,7 @@
       e.preventDefault();
       e.stopPropagation();
       const delta = (e.deltaX || e.deltaY) * (e.deltaMode === 1 ? 16 : 1);
-      moveTo((travel ? clamp((distance() - approach) / travel) : position) + delta / range);
+      moveTo((travel ? clamp(distance() / travel) : position) + delta / range);
     }, { passive: false });
 
     track.addEventListener("mousedown", e => e.preventDefault());
@@ -649,7 +616,7 @@
   /* ---------- Hero parallax (lightweight, scroll-only) ---------- */
   const heroInner = document.querySelector(".hero__inner");
   const updateHeroParallax = () => {
-    if (!heroInner || prefersReduced || cinematicScroll) return;
+    if (!heroInner || prefersReduced || cinematicScroll || document.documentElement.classList.contains("shared-worlds")) return;
     const y = window.scrollY || document.documentElement.scrollTop;
     const vh = window.innerHeight;
     if (y > vh) {

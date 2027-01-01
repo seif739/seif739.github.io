@@ -234,13 +234,13 @@
         skills: { scrub: 1.1, rotate: -3, yPercent: 140, mode: "tilt" },
         experience: { scrub: 1.35, rotate: 0, yPercent: 110, mode: "mask" },
         testimonials: { scrub: 1.05, rotate: 2, yPercent: 120, mode: "soft" },
-        projects: { scrub: 1.45, rotate: 0, yPercent: 150, mode: "epic" },
         contact: { scrub: 1.2, rotate: 0, yPercent: 125, mode: "center" },
       };
 
       document.querySelectorAll(".section__head").forEach((head) => {
         const section = head.closest("section");
         const sid = section?.id || "";
+        if (sid === "projects") return; // The shared scene controls this heading.
         const recipe = headRecipes[sid] || headRecipes.about;
         const index = head.querySelector(".section__index");
         const title = head.querySelector(".section__title");

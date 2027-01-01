@@ -375,6 +375,72 @@ async function init() {
     raf = requestAnimationFrame(frame);
   }
 
+  const root = document.documentElement;
+  const projects = document.getElementById("projects");
+  const gallery = projects.querySelector(".work-gallery");
+  const stage = projects.querySelector(".work-stage");
+  const slots = [...gallery.querySelectorAll(".planet-surface")];
+  const header = document.getElementById("nav");
+  const mix = THREE.MathUtils.lerp;
+  const smooth = THREE.MathUtils.smoothstep;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Convert the transformed button bounds to camera coordinates. The stage
+  // carries the canvas away with it once the sticky part of the gallery ends.
+  let lastPath, lastScroll;
+  const invalidatePath = () => { lastPath = null; wake(); };
+  const geometry = new ResizeObserver(invalidatePath);
+  for (const el of [card, header, stage, projects, ...slots]) geometry.observe(el);
+  gallery.addEventListener("worlds:move", invalidatePath);
+  function alignWorlds() {
+    if (motion.matches || !gallery.syncScroll) return null;
+    if (lastPath && lastScroll === scrollY) return lastPath;
+    lastScroll = scrollY;
+    gallery.syncScroll();
+    const nav = header.offsetHeight;
+    const remaining = projects.getBoundingClientRect().top - nav;
+    const p = clamp(scrollY / Math.max(1, scrollY + remaining), 0, 1);
+    const t = smooth(p, 0, 1);
+    const stageTop = stage.getBoundingClientRect().top;
+    const origin = card.getBoundingClientRect().top;
+    const [earth, pearl] = slots.map(slot => slot.getBoundingClientRect());
+    const shift = Math.max(0, remaining);
+    const center = earth.top + earth.height / 2 - shift;
+    const top = L.side ? Math.min(0, stageTop - nav) :
+      mix(origin + scrollY, center - L.H / 2, t);
+    const unit = 2 * L.halfH / L.H;
+    function target(rect) {
+      return {
+        x: (rect.left + rect.width / 2 - L.W / 2) * unit,
+        y: (top + L.H / 2 - rect.top - rect.height / 2 + shift) * unit,
+        radius: rect.width * .425 * unit
+      };
+    }
+    root.classList.add("shared-worlds");
+    card.classList.toggle("in-flight", p > .12);
+    projects.classList.toggle("arriving", p < .94);
+    const hero = card.parentElement;
+    hero.style.setProperty("--hero-copy", 1 - smooth(p, 0, .38));
+    card.style.setProperty("--wire-fade", 1 - smooth(p, 0, .18));
+    projects.style.setProperty("--work-fade", smooth(p, .69, .97));
+    projects.style.setProperty("--labels", smooth(p, .82, 1));
+    canvas.style.transform = `translate3d(0,${top - origin}px,0)`;
+    if (!L.side) canvas.style.setProperty("--rim", 72 + 28 * t + "%");
+    return lastPath = { t, earth: target(earth), pearl: target(pearl), progress: Number(gallery.dataset.progress) || 0 };
+  }
+
+  // Capture only on a portal click. A WebGL buffer is cleared after presentation.
+  gallery.captureWorld = rect => {
+    if (!root.classList.contains("shared-worlds")) return null;
+    const bounds = canvas.getBoundingClientRect();
+    const scale = canvas.width / bounds.width;
+    const still = document.createElement("canvas");
+    still.width = still.height = Math.round(rect.width * scale);
+    renderer.render(scene, camera);
+    still.getContext("2d").drawImage(canvas, (bounds.left - rect.left) * scale, (bounds.top - rect.top) * scale);
+    return still;
+  };
+
   function frame(now) {
     raf = 0;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
@@ -398,12 +464,15 @@ async function init() {
       introDone = true;
       card.classList.add("is-intro-done");
     }
-    const idle = reduced ? 0 : 1;
+    const path = alignWorlds();
+    const t = path?.t || 0;
+    const progress = path?.progress || 0;
+    const idle = motion.matches ? 0 : 1;
 
     const follow = Math.min(dt * 3, 1);
     ptr.sx += (ptr.x - ptr.sx) * follow;
     ptr.sy += (ptr.y - ptr.sy) * follow;
-    camera.position.set(ptr.sx * 0.35 * idle, ptr.sy * 0.2 * idle, CAM_Z);
+    camera.position.set(ptr.sx * 0.35 * idle * (1 - t), ptr.sy * 0.2 * idle * (1 - t), CAM_Z);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
@@ -414,13 +483,16 @@ async function init() {
     }
     setActive(drag ? drag.world : hovered || focused);
 
-    const scrollP = clamp((window.__lenis ? window.__lenis.scroll : scrollY) / Math.max(L.H, 1), 0, 1);
-    const radius = L.R * growth;
+    const radius = mix(L.R * growth, path?.earth.radius || 0, t);
     globeAnchor.scale.setScalar(radius);
     atmosMat.uniforms.uR.value = radius;
     atmosMat.uniforms.uRs.value = radius * 1.14;
-    globeAnchor.position.set(L.gx, L.tangentY + (L.gy - L.tangentY) * growth - scrollP * L.R * .3, L.gz);
-    globeTilt.rotation.y = (1 - form) * .38;
+    globeAnchor.position.set(
+      (path?.earth.x || 0) * t,
+      mix(L.tangentY + (L.gy - L.tangentY) * growth, path?.earth.y || 0, t),
+      L.gz * (1 - t)
+    );
+    globeTilt.rotation.set(-.38 + progress * .4, (1 - form) * .38 + progress * 3.9, -.16);
     globeAnchor.updateMatrixWorld();
     atmosMat.uniforms.uCenter.value.setFromMatrixPosition(globeAnchor.matrixWorld);
 
@@ -433,17 +505,17 @@ async function init() {
     globeMat.uniforms.uReveal.value = 0.15 + 0.85 * lightE;
     atmosMat.uniforms.uGlow.value = (1 + glowT.terra * 0.8) * lightE;
 
-    const bob = reduced ? 0 : Math.sin(clock * 0.9) * L.mr * 0.08 * form;
-    marbleAnchor.position.set(L.mx, L.my + scrollP * L.halfH * 0.35 + bob, 0);
+    const bob = motion.matches ? 0 : Math.sin(clock * 0.9) * L.mr * 0.08 * form;
+    marbleAnchor.position.set(mix(L.mx, path?.pearl.x || 0, t), mix(L.my + bob, path?.pearl.y || 0, t), 0);
     spring(pop, active === "lumen" ? 1.07 : 1, dt);
     marbleScale = pop.x * growth;
-    marbleAnchor.scale.setScalar(Math.max(L.mr * marbleScale, 0.001));
-    halo.material.opacity = Math.max(Math.min(form * 1.4, 1), flash);
+    marbleAnchor.scale.setScalar(Math.max(mix(L.mr * marbleScale, path?.pearl.radius || 0, t), .001));
+    halo.material.opacity = Math.max(Math.min(form * 1.4, 1), flash) * (1 - t);
     halo.scale.setScalar(3.6 * (1 + flash * 1.4));
     marbleMat.uniforms.uForm.value = form;
     spring(tilt.x, -ptr.sy * 0.35 * idle, dt, 60, 10);
     spring(tilt.y, ptr.sx * 0.45 * idle, dt, 60, 10);
-    marbleTilt.rotation.set(tilt.x.x, tilt.y.x, 0);
+    marbleTilt.rotation.set(tilt.x.x * (1 - t) - progress * .55, tilt.y.x * (1 - t) + progress * 4.4, 0);
     if (!drag || drag.world !== "lumen") {
       marble.rotation.y += (0.16 * idle + glowT.lumen * 0.4 * idle + (1 - form) * 5 + marbleVel.x) * dt;
       marble.rotation.x += marbleVel.y * dt;
@@ -453,7 +525,7 @@ async function init() {
     marbleAnchor.updateMatrixWorld();
     marble.worldToLocal(marbleMat.uniforms.uCamObj.value.copy(camera.position));
 
-    if (!reduced) time.value = clock;
+    if (!motion.matches) time.value = clock;
 
     adaptQuality(dt);
     renderer.render(scene, camera);
@@ -461,9 +533,9 @@ async function init() {
       canvas.classList.add("is-ready");
       card.dispatchEvent(new Event("worlds:visible"));
     }
-    updateOverlay();
+    if (t < .1 || !placed) updateOverlay();
 
-    const moving = !reduced || drag || Math.abs(globeVel) > 0.002 || marbleVel.lengthSq() > 1e-5
+    const moving = !motion.matches && !root.classList.contains("project-open") || drag || Math.abs(globeVel) > 0.002 || marbleVel.lengthSq() > 1e-5
       || Math.abs(pop.v) > 1e-3 || Math.abs(tilt.x.v) + Math.abs(tilt.y.v) > 1e-3
       || Math.abs(glowT.terra - (active === "terra" ? 1 : 0)) > 0.01
       || Math.abs(glowT.lumen - (active === "lumen" ? 1 : 0)) > 0.01;
@@ -471,6 +543,8 @@ async function init() {
   }
 
   canvas.addEventListener("webglcontextlost", () => {
+    lastPath = null;
+    root.classList.remove("shared-worlds");
     contextLost = true;
     card.classList.add("no-webgl");
   });
@@ -480,10 +554,24 @@ async function init() {
     wake();
   });
 
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  gallery.addEventListener("close", invalidatePath, true);
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    inView = visible.size > 0;
     if (inView) wake();
-  }).observe(card);
+  }, { rootMargin: "150px" });
+  observer.observe(card.parentElement);
+  observer.observe(projects);
+  motion.addEventListener("change", () => {
+    lastPath = null;
+    root.classList.remove("shared-worlds");
+    canvas.style.transform = "";
+    wake();
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
   const ro = new ResizeObserver(layout);
   ro.observe(card);
