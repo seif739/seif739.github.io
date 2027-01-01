@@ -90,7 +90,7 @@
         t3Role: "Senior Director of Product Management"
       },
       projects: {
-        title: "Selected work",
+        title: "Projects",
         terraKicker: "Data visualization",
         terraDesc: "Explore recent earthquakes on a 3D globe. Compare events and follow clusters as they form over time.",
         terraNote: "I mapped USGS earthquake coordinates onto a sphere and grouped nearby events using time and distance limits that vary with magnitude. The clusters highlight possible sequences without labelling every nearby quake an aftershock.",
@@ -210,7 +210,7 @@
         t3Role: "Directeur principal de la gestion de produit"
       },
       projects: {
-        title: "Projets sélectionnés",
+        title: "Projets",
         terraKicker: "Visualisation de données",
         terraDesc: "Explorez les séismes récents sur un globe en 3D. Comparez les événements et suivez l’évolution des groupes de séismes.",
         terraNote: "J’ai projeté les coordonnées des séismes de l’USGS sur une sphère et regroupé les événements selon des seuils de temps et de distance qui varient avec la magnitude. Les groupes indiquent des séquences possibles sans classer chaque séisme proche comme une réplique.",

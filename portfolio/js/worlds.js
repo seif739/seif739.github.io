@@ -14,7 +14,23 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
+// Chord distance between unit normals follows the sphere, including the
+// foreshortening at the horizon. Only surface fragments receive the pulse.
+const SURFACE_WAVE = /* glsl */ `
+uniform vec3 uImpact;
+uniform float uWave;
+float surfaceWave(vec3 n) {
+  if (uWave < 0.0 || uWave > 1.0) return 0.0;
+  float d = length(n - uImpact) - 1.75 * uWave;
+  float front = exp(-abs(d) * 115.0) + 0.32 * exp(-abs(d) * 19.0);
+  float echo = exp(-abs(d + 0.26) * 82.0);
+  float wash = smoothstep(0.0, 0.13, -d) * exp(-abs(d) * 3.5);
+  return (front + 0.48 * echo + 0.36 * wash) * (1.0 - smoothstep(0.72, 1.0, uWave));
+}
+`;
+
 const GLOBE_FRAG = /* glsl */ `
+${SURFACE_WAVE}
 uniform sampler2D uNight;
 uniform sampler2D uWater;
 uniform float uWaterBright;
@@ -54,7 +70,8 @@ void main() {
 
   float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
   col += vec3(0.32, 0.8, 1.0) * fres * (0.12 + 0.55 * day) * uGlow;
-  gl_FragColor = vec4(col * uReveal, 1.0);
+  vec3 wave = vec3(0.32, 0.79, 1.0) * surfaceWave(n) * (0.76 + 0.24 * water);
+  gl_FragColor = vec4(col * uReveal + wave, 1.0);
 }`;
 
 const ATMOS_FRAG = /* glsl */ `
@@ -96,6 +113,7 @@ void main() {
 // uForm drives the opening: at 0 only the captured light is visible, then the glass
 // condenses around it from the rim inward. Output is premultiplied, opaque once formed.
 const MARBLE_FRAG = /* glsl */ `
+${SURFACE_WAVE}
 uniform float uHover;
 uniform float uTime;
 uniform float uForm;
@@ -133,7 +151,8 @@ void main() {
   vec3 glow = inner * (1.3 + (1.0 - uForm) * 2.4);
   glow = glow / (1.0 + glow * 0.22);
   float glowA = clamp(dot(glow, vec3(0.3, 0.5, 0.2)) * 1.6, 0.0, 1.0);
-  gl_FragColor = vec4(mix(glow, col, shell), max(shell, glowA));
+  vec3 wave = vec3(1.0, 0.62, 0.24) * surfaceWave(n);
+  gl_FragColor = vec4(mix(glow, col, shell) + wave, max(shell, glowA));
 }`;
 
 const QUAKES = [
@@ -170,10 +189,16 @@ export function createWorlds(THREE, scene, { night, water, sun, time, reduced })
   globeTilt.add(globeSpin);
   scene.add(globeAnchor);
 
+  // Gallery worlds stay at rest unless the hero drives their progress.
+  const waveUniforms = () => ({
+    uImpact: { value: new THREE.Vector3() },
+    uWave: { value: -1 },
+  });
   const globeMat = new THREE.ShaderMaterial({
     vertexShader: WORLD_VERT,
     fragmentShader: GLOBE_FRAG,
     uniforms: {
+      ...waveUniforms(),
       uNight: { value: night },
       uWater: { value: water },
       uWaterBright: { value: brightIsWater(water.image) ? 1 : 0 },
@@ -233,7 +258,7 @@ export function createWorlds(THREE, scene, { night, water, sun, time, reduced })
   const marbleMat = new THREE.ShaderMaterial({
     vertexShader: WORLD_VERT,
     fragmentShader: MARBLE_FRAG,
-    uniforms: { uHover: { value: 0 }, uTime: time, uForm: { value: reduced ? 1 : 0 }, uCamObj: { value: new THREE.Vector3() } },
+    uniforms: { ...waveUniforms(), uHover: { value: 0 }, uTime: time, uForm: { value: reduced ? 1 : 0 }, uCamObj: { value: new THREE.Vector3() } },
     transparent: true,
     premultipliedAlpha: true,
   });

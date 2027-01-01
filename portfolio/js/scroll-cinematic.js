@@ -179,7 +179,7 @@
       const mm = gsap.matchMedia();
       const desktop = isDesktop();
 
-      /* Hero exit · content fades with opacity only (never visibility:hidden) */
+      /* Keep hero content visible when returning from other sections. */
       const hero = document.querySelector(".hero");
       const inner = document.querySelector(".hero__inner");
       const ambient = document.querySelector(".hero__ambient");
@@ -189,45 +189,7 @@
 
       if (hero && inner) {
         gsap.set(inner, { clearProps: "transform,opacity,visibility" });
-        gsap.set(inner, { opacity: 1, y: 0, scale: 1, visibility: "visible" });
         if (ambient) gsap.set(ambient, { clearProps: "transform" });
-
-        const restoreHero = () => {
-          gsap.set(inner, {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            visibility: "visible",
-          });
-          inner.style.visibility = "visible";
-          inner.style.opacity = "1";
-        };
-
-        gsap.fromTo(
-          inner,
-          { y: 0, opacity: 1, scale: 1 },
-          {
-            y: 72,
-            opacity: 0,
-            scale: 0.988,
-            ease: "none",
-            immediateRender: true,
-            scrollTrigger: {
-              trigger: hero,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              onRefresh: (self) => { if (self.progress === 0) restoreHero(); },
-              onLeaveBack: restoreHero,
-              onUpdate: (self) => {
-                /* Never leave visibility:hidden; restore fully near top */
-                inner.style.visibility = "visible";
-                if (self.progress <= 0.015) restoreHero();
-              },
-            },
-          }
-        );
 
         if (ambient) {
           gsap.fromTo(
@@ -272,13 +234,13 @@
         skills: { scrub: 1.1, rotate: -3, yPercent: 140, mode: "tilt" },
         experience: { scrub: 1.35, rotate: 0, yPercent: 110, mode: "mask" },
         testimonials: { scrub: 1.05, rotate: 2, yPercent: 120, mode: "soft" },
-        projects: { scrub: 1.45, rotate: 0, yPercent: 150, mode: "epic" },
         contact: { scrub: 1.2, rotate: 0, yPercent: 125, mode: "center" },
       };
 
       document.querySelectorAll(".section__head").forEach((head) => {
         const section = head.closest("section");
         const sid = section?.id || "";
+        if (sid === "projects") return; // The shared scene controls this heading.
         const recipe = headRecipes[sid] || headRecipes.about;
         const index = head.querySelector(".section__index");
         const title = head.querySelector(".section__title");

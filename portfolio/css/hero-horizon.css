@@ -226,3 +226,27 @@ html:not(.hz-js) .hz-fallback { opacity: .8; }
   .hz-wire { stroke-dashoffset: 0; transition: none; }
   .hz-node, .hz-wire__tip { transition: none; opacity: 1; }
 }
+
+
+/* The scene moves beyond the horizon, behind the gallery's real buttons. */
+.shared-worlds .hero--horizon,
+.shared-worlds .hero--horizon .hz-stage { overflow: visible; }
+.shared-worlds #projects::before { display: none; }
+/* The canvas travels beyond the hero, so a hero-bound fade would cut across it. */
+.shared-worlds .hero::after { display: none; }
+.shared-worlds .hero__inner { opacity: var(--hero-copy, 1) !important; }
+.shared-worlds .is-wired.is-intro-done :is(.hz-node, .hz-wires) {
+  opacity: var(--wire-fade, 1);
+  transition: none;
+}
+.shared-worlds .hz-stage.in-flight :is(.hz-scene, .hz-orb, .hz-node) { pointer-events: none; }
+.shared-worlds .planet-surface img { visibility: hidden; }
+.shared-worlds .work-heading { opacity: var(--work-fade, 0); }
+.shared-worlds .work-track { opacity: var(--labels, 0); }
+.shared-worlds #projects.arriving .work-track { pointer-events: none; }
+.shared-worlds.project-open .hz-scene { visibility: hidden; }
+@media (max-width: 1024px) {
+  .shared-worlds .hero--horizon .hz-scene {
+    mask-image: linear-gradient(to bottom, #000 var(--rim, 72%), transparent);
+  }
+}

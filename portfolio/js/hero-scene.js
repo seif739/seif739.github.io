@@ -1,56 +1,36 @@
 /* Horizon hero · one shared WebGL canvas for Terra (night-side Earth) and Lumen (captured-light pearl). */
-import { createWorlds } from "./worlds.js?v=1";
+import { createWorlds } from "./worlds.js?v=2";
 
 const card = document.getElementById("heroStage");
 const launch = document.getElementById("heroLaunch");
 const canvas = document.getElementById("heroScene");
-const copyEnd = launch?.querySelector(".hero__actions") || launch?.querySelector(".hero__role");
 const sideQuery = matchMedia("(min-width: 1025px)");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const ASSETS = "assets/hero/";
 const CAM_Z = 12;
 const FOV = 30;
-const INTRO_DONE_AT = 3.8;
-
-// Lumen opening, seconds after launch: a spark falls into the well, ignites, and the pearl condenses around it.
-const SPARK_AT = 0.5;
-const SPARK_DUR = 0.8;
-const IGNITE_AT = SPARK_AT + SPARK_DUR;
-const FORM_DUR = 1.5;
-const TRAIL = 28;
+const INTRO_DONE_AT = 1.5;
 const MAX_DPR = 1.5;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
-const easeInCubic = (x) => x * x * x;
-const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
-const easeInOutSine = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
-const easeOutBack = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
-const phase = (t, start, dur) => clamp((t - start) / dur, 0, 1);
 function spring(s, target, dt, k = 140, c = 16) {
   s.v += ((target - s.x) * k - s.v * c) * dt;
   s.x += s.v * dt;
 }
 
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-/* Launch gate: main.js adds .is-playing once the site intro has finished. */
+/* Prepare both worlds behind the fade. Normal launch covers skipped intros. */
 function whenLaunched(cb) {
-  if (!launch || launch.classList.contains("is-playing")) { cb(); return; }
+  const ready = () => card.classList.contains("is-revealing") || !launch || launch.classList.contains("is-playing");
+  if (ready()) return cb();
   const mo = new MutationObserver(() => {
-    if (!launch.classList.contains("is-playing")) return;
+    if (!ready()) return;
     mo.disconnect();
     cb();
   });
-  mo.observe(launch, { attributes: true, attributeFilter: ["class"] });
+  const options = { attributes: true, attributeFilter: ["class"] };
+  mo.observe(launch, options);
+  mo.observe(card, options);
 }
 
 function revealWithoutScene() {
@@ -60,7 +40,6 @@ function revealWithoutScene() {
 
 async function init() {
   if (!card || !canvas) return;
-  if (!hasWebGL()) { revealWithoutScene(); return; }
 
   let THREE;
   try {
@@ -81,12 +60,10 @@ async function init() {
     return new THREE.CanvasTexture(c);
   }
   const haloTexture = () => radialTexture([[0, "rgba(240,188,112,.46)"], [0.38, "rgba(140,214,208,.12)"], [1, "rgba(140,214,208,0)"]]);
-  const sparkTexture = () => radialTexture([[0, "rgba(255,250,236,1)"], [0.18, "rgba(255,214,150,.85)"], [0.45, "rgba(240,160,80,.22)"], [1, "rgba(240,160,80,0)"]]);
-  const ringTexture = () => radialTexture([[0, "rgba(140,230,220,0)"], [0.62, "rgba(140,230,220,0)"], [0.8, "rgba(255,226,170,.55)"], [0.88, "rgba(140,230,220,.25)"], [1, "rgba(140,230,220,0)"]]);
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
   } catch {
     revealWithoutScene();
     return;
@@ -127,102 +104,18 @@ async function init() {
   halo.renderOrder = -1;
   marbleAnchor.add(halo);
 
-  // Opening effects live in world space so they can be sized before the pearl exists.
-  const fx = new THREE.Group();
-  fx.visible = !reduced;
-  scene.add(fx);
-  const sparkMap = sparkTexture();
-  const trail = Array.from({ length: TRAIL }, (_, i) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: sparkMap,
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-      opacity: 0,
-    }));
-    s.renderOrder = 3 + TRAIL - i;
-    fx.add(s);
-    return s;
-  });
-  const ring = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: ringTexture(),
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    opacity: 0,
-  }));
-  ring.renderOrder = 2;
-  fx.add(ring);
-  const sparkFrom = new THREE.Vector3();
-  const sparkCtrl = new THREE.Vector3();
-  const sparkTo = new THREE.Vector3();
-  const sparkPos = new THREE.Vector3();
-
-  function sparkAt(u, out) {
-    const k = 1 - u;
-    return out.set(
-      k * k * sparkFrom.x + 2 * k * u * sparkCtrl.x + u * u * sparkTo.x,
-      k * k * sparkFrom.y + 2 * k * u * sparkCtrl.y + u * u * sparkTo.y,
-      k * k * sparkFrom.z + 2 * k * u * sparkCtrl.z + u * u * sparkTo.z,
-    );
-  }
-
-  function updateOpening(tIntro) {
-    if (!fx.visible) return;
-    sparkFrom.set(L.halfW * 1.08, L.halfH * 1.25, 0);
-    sparkTo.set(L.mx, L.my, 0);
-    sparkCtrl.set(L.mx + L.mr * 1.6, L.my + L.mr * 5.5, 0);
-
-    const travel = phase(tIntro, SPARK_AT, SPARK_DUR);
-    const head = easeInCubic(travel);
-    const live = travel > 0 && tIntro < IGNITE_AT + 0.08;
-    for (let i = 0; i < TRAIL; i++) {
-      const s = trail[i];
-      const u = clamp(head - i * 0.011 * (0.4 + head), 0, 1);
-      s.visible = live && u > 0;
-      if (!s.visible) continue;
-      sparkAt(u, s.position);
-      const taper = 1 - i / TRAIL;
-      s.scale.setScalar(L.mr * (i === 0 ? 0.62 : 0.4 * taper + 0.08));
-      s.material.opacity = (i === 0 ? 1 : 0.55 * taper * taper) * Math.min(travel * 5, 1);
-    }
-
-    const burst = phase(tIntro, IGNITE_AT, 1.15);
-    ring.visible = burst > 0 && burst < 1;
-    if (ring.visible) {
-      sparkAt(1, sparkPos);
-      ring.position.copy(sparkPos);
-      ring.scale.setScalar(L.mr * (1.1 + easeOutCubic(burst) * 6.5));
-      ring.material.opacity = Math.pow(1 - burst, 2) * 0.95;
-    }
-    if (tIntro > IGNITE_AT + 1.2) fx.visible = false;
-  }
-
   // Layout
-  const L = { W: 1, H: 1, halfW: 1, halfH: 1, R: 1, gx: 0, gy: 0, gz: 0, mx: 0, my: 0, mr: 0.5, side: false };
+  const L = { W: 1, H: 1, halfW: 1, halfH: 1, R: 1, gx: 0, gy: 0, gz: 0, tangentY: 0, mx: 0, my: 0, mr: 0.5, side: false };
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-
-  function silhouetteTop(cy, cz, R) {
-    const dz = CAM_Z - cz;
-    const D = Math.hypot(cy, dz);
-    return Math.tan(Math.atan(cy / dz) + Math.asin(Math.min(R / D, 1))) / tanHalf;
-  }
-
-  // Layout offsets ignore transforms, so the launch slide-in and scroll parallax do not shift the horizon.
-  function pageTop(el) {
-    let y = 0;
-    for (; el; el = el.offsetParent) y += el.offsetTop;
-    return y;
-  }
 
   function layout() {
     const rect = card.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     L.W = rect.width;
     L.H = rect.height;
-    renderer.setSize(L.W, L.H, false);
+    if (renderer.domElement.width !== Math.floor(L.W * dpr) || renderer.domElement.height !== Math.floor(L.H * dpr)) {
+      renderer.setSize(L.W, L.H, false);
+    }
     camera.aspect = L.W / L.H;
     camera.updateProjectionMatrix();
 
@@ -235,25 +128,16 @@ async function init() {
     L.R = L.halfW * 1.25;
     L.gx = 0;
     L.gz = -L.R * 0.5;
-    let topNdc = -0.3;
-    if (L.side && copyEnd) {
-      const copyBottom = pageTop(copyEnd) + copyEnd.offsetHeight - pageTop(card);
-      const y = Math.min(copyBottom + 56, L.H * 0.62);
-      topNdc = clamp(1 - (2 * y) / L.H, -0.3, 0.3);
-    }
-    let lo = -L.R * 4, hi = L.R;
-    for (let i = 0; i < 40; i++) {
-      const mid = (lo + hi) / 2;
-      if (silhouetteTop(mid, L.gz, L.R) > topNdc) hi = mid; else lo = mid;
-    }
-    L.gy = (lo + hi) / 2;
-    globeAnchor.scale.setScalar(L.R);
-
-    L.mx = L.halfW * 0.8;
-    L.my = L.halfH * 0.5;
+    const { horizon, pearlX, pearlY } = card.worldTargets();
+    // The camera ray through the spark is tangent to the growing globe.
+    const slope = (1 - 2 * horizon / L.H) * tanHalf;
+    globeMat.uniforms.uImpact.value.set(0, 1, slope).normalize();
+    L.tangentY = (CAM_Z - L.gz) * slope;
+    L.gy = L.tangentY - L.R * Math.hypot(1, slope);
+    L.mx = (2 * pearlX / L.W - 1) * L.halfW;
+    L.my = (1 - 2 * pearlY / L.H) * L.halfH;
+    marbleMat.uniforms.uImpact.value.set(-L.mx, -L.my, CAM_Z).normalize();
     L.mr = L.halfH * 0.17;
-    atmosMat.uniforms.uR.value = L.R;
-    atmosMat.uniforms.uRs.value = L.R * 1.14;
     wake();
   }
 
@@ -411,15 +295,18 @@ async function init() {
   }
 
   function placeOrb(el, cx, cy, r) {
-    setStyle(el, "left", `${r1(cx - r)}px`);
+    // The globe can extend beyond a phone's edges. Keep its focus target
+    // inside the viewport without clipping the globe on its way to the gallery.
+    const left = Math.max(0, cx - r);
+    setStyle(el, "left", `${r1(left)}px`);
     setStyle(el, "top", `${r1(cy - r)}px`);
-    setStyle(el, "width", `${r1(r * 2)}px`);
+    setStyle(el, "width", `${r1(Math.min(cx + r, L.W) - left)}px`);
     setStyle(el, "height", `${r1(r * 2)}px`);
   }
 
   function updateOverlay() {
     const { W, H } = L;
-    globeSphere.set(globeAnchor.getWorldPosition(globeCenter), L.R);
+    globeSphere.set(globeAnchor.getWorldPosition(globeCenter), globeAnchor.scale.x);
 
     // The Lumen label is anchored to the layout rest position; only the wire tip follows the pearl.
     const [mx, my] = toPx(marbleAnchor.position);
@@ -469,42 +356,101 @@ async function init() {
   let placed = false;
   let contextLost = false;
 
-  // Integrated GPUs struggle with a full-viewport canvas; step the resolution down if frames run long.
+  // Reduce fill cost only after sustained slow frames, including during formation.
   let slowFrames = 0;
   let sampledFrames = 0;
   function adaptQuality(dt) {
-    if (!introDone || dpr <= 1) return;
+    if (reduced || dpr <= .55) return;
     sampledFrames++;
-    if (dt > 1 / 45) slowFrames++;
-    if (sampledFrames < 90) return;
-    if (slowFrames > 30) {
-      dpr = Math.max(1, dpr - 0.25);
+    if (dt > 1 / 35) slowFrames++;
+    const windowSize = introDone ? 60 : 8;
+    if (sampledFrames < windowSize) return;
+    if (slowFrames >= windowSize * .65) {
+      dpr = Math.max(.55, dpr * .76);
       renderer.setPixelRatio(dpr);
-      renderer.setSize(L.W, L.H, false);
     }
     slowFrames = sampledFrames = 0;
   }
 
   function wake() {
     if (raf || !launched || !inView || document.hidden || contextLost) return;
-    last = performance.now();
     raf = requestAnimationFrame(frame);
   }
 
+  const root = document.documentElement;
+  const projects = document.getElementById("projects");
+  const gallery = projects.querySelector(".work-gallery");
+  const stage = projects.querySelector(".work-stage");
+  const slots = [...gallery.querySelectorAll(".planet-surface")];
+  const header = document.getElementById("nav");
+  const mix = THREE.MathUtils.lerp;
+  const smooth = THREE.MathUtils.smoothstep;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Convert the transformed button bounds to camera coordinates. The stage
+  // carries the canvas away with it once the sticky part of the gallery ends.
+  let lastPath, lastScroll;
+  const invalidatePath = () => { lastPath = null; wake(); };
+  const geometry = new ResizeObserver(invalidatePath);
+  for (const el of [card, header, stage, projects, ...slots]) geometry.observe(el);
+  gallery.addEventListener("worlds:move", invalidatePath);
+  function alignWorlds() {
+    if (motion.matches || !gallery.syncScroll) return null;
+    if (lastPath && lastScroll === scrollY) return lastPath;
+    lastScroll = scrollY;
+    gallery.syncScroll();
+    const nav = header.offsetHeight;
+    const remaining = projects.getBoundingClientRect().top - nav;
+    const p = clamp(scrollY / Math.max(1, scrollY + remaining), 0, 1);
+    const t = smooth(p, 0, 1);
+    const stageTop = stage.getBoundingClientRect().top;
+    const origin = card.getBoundingClientRect().top;
+    const [earth, pearl] = slots.map(slot => slot.getBoundingClientRect());
+    const shift = Math.max(0, remaining);
+    const center = earth.top + earth.height / 2 - shift;
+    const top = L.side ? Math.min(0, stageTop - nav) :
+      mix(origin + scrollY, center - L.H / 2, t);
+    const unit = 2 * L.halfH / L.H;
+    function target(rect) {
+      return {
+        x: (rect.left + rect.width / 2 - L.W / 2) * unit,
+        y: (top + L.H / 2 - rect.top - rect.height / 2 + shift) * unit,
+        radius: rect.width * .425 * unit
+      };
+    }
+    root.classList.add("shared-worlds");
+    card.classList.toggle("in-flight", p > .12);
+    projects.classList.toggle("arriving", p < .94);
+    const hero = card.parentElement;
+    hero.style.setProperty("--hero-copy", 1 - smooth(p, 0, .38));
+    card.style.setProperty("--wire-fade", 1 - smooth(p, 0, .18));
+    projects.style.setProperty("--work-fade", smooth(p, .69, .97));
+    projects.style.setProperty("--labels", smooth(p, .82, 1));
+    canvas.style.transform = `translate3d(0,${top - origin}px,0)`;
+    if (!L.side) canvas.style.setProperty("--rim", 72 + 28 * t + "%");
+    return lastPath = { t, earth: target(earth), pearl: target(pearl), progress: Number(gallery.dataset.progress) || 0 };
+  }
+
+  // Capture only on a portal click. A WebGL buffer is cleared after presentation.
+  gallery.captureWorld = rect => {
+    if (!root.classList.contains("shared-worlds")) return null;
+    const bounds = canvas.getBoundingClientRect();
+    const scale = canvas.width / bounds.width;
+    const still = document.createElement("canvas");
+    still.width = still.height = Math.round(rect.width * scale);
+    renderer.render(scene, camera);
+    still.getContext("2d").drawImage(canvas, (bounds.left - rect.left) * scale, (bounds.top - rect.top) * scale);
+    return still;
+  };
+
   function frame(now) {
     raf = 0;
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
     clock += dt;
-    if (introStart < 0) introStart = clock;
-    const tIntro = clock - introStart;
-    const gE = reduced ? 1 : easeOutQuart(phase(tIntro, 0.1, 2.8));
-    const lightE = reduced ? 1 : easeInOutSine(phase(tIntro, 0.3, 2.6));
-    const form = reduced ? 1 : easeInOutSine(phase(tIntro, IGNITE_AT, FORM_DUR));
-    const mE = reduced ? 1 : 0.3 + 0.7 * easeOutBack(phase(tIntro, IGNITE_AT, 1.1));
-    const mBorn = reduced || tIntro >= IGNITE_AT;
-    const flash = reduced ? 0 : Math.max(0, 1 - phase(tIntro, IGNITE_AT, 0.9)) * (mBorn ? 1 : 0);
-    if (!wired && (reduced || tIntro > IGNITE_AT + 0.9)) {
+    if (introStart < 0) introStart = now;
+    const tIntro = (now - introStart) / 1000;
+    if (!wired && (reduced || tIntro > 1.61)) {
       wired = true;
       card.classList.add("is-wired");
     }
@@ -512,12 +458,15 @@ async function init() {
       introDone = true;
       card.classList.add("is-intro-done");
     }
-    const idle = reduced ? 0 : 1;
+    const path = alignWorlds();
+    const t = path?.t || 0;
+    const progress = path?.progress || 0;
+    const idle = motion.matches ? 0 : 1;
 
     const follow = Math.min(dt * 3, 1);
     ptr.sx += (ptr.x - ptr.sx) * follow;
     ptr.sy += (ptr.y - ptr.sy) * follow;
-    camera.position.set(ptr.sx * 0.35 * idle, ptr.sy * 0.2 * idle, CAM_Z + (1 - gE) * 1.6);
+    camera.position.set(ptr.sx * 0.35 * idle * (1 - t), ptr.sy * 0.2 * idle * (1 - t), CAM_Z);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
@@ -528,9 +477,16 @@ async function init() {
     }
     setActive(drag ? drag.world : hovered || focused);
 
-    const scrollP = clamp((window.__lenis ? window.__lenis.scroll : scrollY) / Math.max(L.H, 1), 0, 1);
-    globeAnchor.position.set(L.gx, L.gy - scrollP * L.R * 0.3 - (1 - gE) * L.R * 0.42, L.gz);
-    globeTilt.rotation.y = (1 - gE) * 0.9;
+    const radius = mix(L.R, path?.earth.radius || 0, t);
+    globeAnchor.scale.setScalar(radius);
+    atmosMat.uniforms.uR.value = radius;
+    atmosMat.uniforms.uRs.value = radius * 1.14;
+    globeAnchor.position.set(
+      (path?.earth.x || 0) * t,
+      mix(L.gy, path?.earth.y || 0, t),
+      L.gz * (1 - t)
+    );
+    globeTilt.rotation.set(-.38 + progress * .4, progress * 3.9, -.16);
     globeAnchor.updateMatrixWorld();
     atmosMat.uniforms.uCenter.value.setFromMatrixPosition(globeAnchor.matrixWorld);
 
@@ -539,25 +495,22 @@ async function init() {
       globeVel *= Math.pow(0.06, dt);
     }
     for (const k of ["terra", "lumen"]) glowT[k] += ((active === k ? 1 : 0) - glowT[k]) * Math.min(dt * 5, 1);
-    globeMat.uniforms.uGlow.value = (1 + glowT.terra * 0.7) * lightE;
-    globeMat.uniforms.uReveal.value = 0.15 + 0.85 * lightE;
-    atmosMat.uniforms.uGlow.value = (1 + glowT.terra * 0.8) * lightE;
+    globeMat.uniforms.uGlow.value = (1 + glowT.terra * 0.7);
+    globeMat.uniforms.uReveal.value = 1;
+    atmosMat.uniforms.uGlow.value = (1 + glowT.terra * 0.8);
 
-    const bob = reduced ? 0 : Math.sin(clock * 0.9) * L.mr * 0.08 * form;
-    marbleAnchor.position.set(L.mx, L.my + scrollP * L.halfH * 0.35 + bob, 0);
+    const bob = motion.matches ? 0 : Math.sin(clock * 0.9) * L.mr * 0.08;
+    marbleAnchor.position.set(mix(L.mx, path?.pearl.x || 0, t), mix(L.my + bob, path?.pearl.y || 0, t), 0);
     spring(pop, active === "lumen" ? 1.07 : 1, dt);
-    marbleScale = mBorn ? pop.x * mE : 0;
-    marbleAnchor.scale.setScalar(Math.max(L.mr * marbleScale, 0.001));
-    halo.material.opacity = Math.max(Math.min(form * 1.4, 1), flash);
-    halo.scale.setScalar(3.6 * (1 + flash * 1.4));
-    marble.visible = mBorn;
-    marbleMat.uniforms.uForm.value = form;
-    updateOpening(tIntro);
+    marbleScale = pop.x;
+    marbleAnchor.scale.setScalar(Math.max(mix(L.mr * marbleScale, path?.pearl.radius || 0, t), .001));
+    halo.material.opacity = 1 - t;
+    marbleMat.uniforms.uForm.value = 1;
     spring(tilt.x, -ptr.sy * 0.35 * idle, dt, 60, 10);
     spring(tilt.y, ptr.sx * 0.45 * idle, dt, 60, 10);
-    marbleTilt.rotation.set(tilt.x.x, tilt.y.x, 0);
+    marbleTilt.rotation.set(tilt.x.x * (1 - t) - progress * .55, tilt.y.x * (1 - t) + progress * 4.4, 0);
     if (!drag || drag.world !== "lumen") {
-      marble.rotation.y += (0.16 * idle + glowT.lumen * 0.4 * idle + (1 - form) * 5 + marbleVel.x) * dt;
+      marble.rotation.y += (0.16 * idle + glowT.lumen * 0.4 * idle + marbleVel.x) * dt;
       marble.rotation.x += marbleVel.y * dt;
       marbleVel.multiplyScalar(Math.pow(0.06, dt));
     }
@@ -565,13 +518,17 @@ async function init() {
     marbleAnchor.updateMatrixWorld();
     marble.worldToLocal(marbleMat.uniforms.uCamObj.value.copy(camera.position));
 
-    if (!reduced) time.value = clock;
+    if (!motion.matches) time.value = clock;
 
-    renderer.render(scene, camera);
-    updateOverlay();
     adaptQuality(dt);
+    renderer.render(scene, camera);
+    if (!placed) {
+      canvas.classList.add("is-ready");
+      card.dispatchEvent(new Event("worlds:visible"));
+    }
+    if (t < .1 || !placed) updateOverlay();
 
-    const moving = !reduced || drag || Math.abs(globeVel) > 0.002 || marbleVel.lengthSq() > 1e-5
+    const moving = !motion.matches && !root.classList.contains("project-open") || drag || Math.abs(globeVel) > 0.002 || marbleVel.lengthSq() > 1e-5
       || Math.abs(pop.v) > 1e-3 || Math.abs(tilt.x.v) + Math.abs(tilt.y.v) > 1e-3
       || Math.abs(glowT.terra - (active === "terra" ? 1 : 0)) > 0.01
       || Math.abs(glowT.lumen - (active === "lumen" ? 1 : 0)) > 0.01;
@@ -579,6 +536,8 @@ async function init() {
   }
 
   canvas.addEventListener("webglcontextlost", () => {
+    lastPath = null;
+    root.classList.remove("shared-worlds");
     contextLost = true;
     card.classList.add("no-webgl");
   });
@@ -588,10 +547,24 @@ async function init() {
     wake();
   });
 
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  gallery.addEventListener("close", invalidatePath, true);
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    inView = visible.size > 0;
     if (inView) wake();
-  }).observe(card);
+  }, { rootMargin: "150px" });
+  observer.observe(card.parentElement);
+  observer.observe(projects);
+  motion.addEventListener("change", () => {
+    lastPath = null;
+    root.classList.remove("shared-worlds");
+    canvas.style.transform = "";
+    wake();
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
   const ro = new ResizeObserver(layout);
   ro.observe(card);
@@ -599,32 +572,55 @@ async function init() {
   document.fonts?.ready.then(layout);
   layout();
 
-  // Compile every program and upload textures while the wordmark intro still covers the page,
-  // so the first hero frame does not stall on shader compilation.
+  // Warm the textures and shaders before rendering the first hero frame.
   try {
     renderer.initTexture(night);
     renderer.initTexture(water);
     await renderer.compileAsync(scene, camera);
-  } catch {}
+    // Exercise both fragment shaders on real geometry before the reveal.
+    // A corner scissor can miss the meshes and defer work until the fade.
+    if (document.documentElement.classList.contains("site-intro-pending")) {
+      globeAnchor.scale.setScalar(L.R);
+      globeAnchor.position.set(L.gx, L.gy, L.gz);
+      globeAnchor.updateMatrixWorld();
+      atmosMat.uniforms.uCenter.value.setFromMatrixPosition(globeAnchor.matrixWorld);
+      atmosMat.uniforms.uR.value = L.R;
+      atmosMat.uniforms.uRs.value = L.R * 1.14;
+      marbleAnchor.position.set(L.mx, L.my, 0);
+      marbleAnchor.scale.setScalar(L.mr);
+      marbleAnchor.updateMatrixWorld();
+      marble.worldToLocal(marbleMat.uniforms.uCamObj.value.copy(camera.position));
+      renderer.render(scene, camera);
+      const context = renderer.getContext();
+      const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      context.flush();
+      const until = performance.now() + 700;
+      while (fence && performance.now() < until &&
+        context.clientWaitSync(fence, 0, 0) === context.TIMEOUT_EXPIRED) {
+        await new Promise(requestAnimationFrame);
+      }
+      if (fence) context.deleteSync(fence);
+    }
+  } catch {
+    // Rendering below can still compile synchronously.
+  }
 
   whenLaunched(() => {
     launched = true;
     layout();
-    canvas.classList.add("is-ready");
     card.classList.add("is-loaded");
     if (reduced) card.classList.add("is-wired", "is-intro-done");
     wake();
   });
 }
 
-/* site-intro.js holds the wordmark until Three.js is parsed and the shaders are compiled. */
-window.__heroScenePending = true;
-init()
-  .catch((err) => console.error(err))
-  .finally(() => {
-    window.__heroSceneReady = true;
-    window.dispatchEvent(new CustomEvent("hero-scene:ready"));
+// Keep the launch gate independent of the intro's rendering method.
+if (card) {
+  card.preparingWorlds = init().catch(error => {
+    console.error(error);
+    revealWithoutScene();
   });
+}
 
 /* Safety net: never leave the hero copy hidden if the scene is slow to load. */
 if (card) {
