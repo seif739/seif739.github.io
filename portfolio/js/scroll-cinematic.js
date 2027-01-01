@@ -66,9 +66,8 @@
     if (el.dataset.cineSplit === "1") {
       return Array.from(el.querySelectorAll(".cine-word__inner"));
     }
-    const raw = (el.dataset.typewriterText || el.textContent || "").trim();
+    const raw = (el.textContent || "").trim();
     if (!raw) return null;
-    el.dataset.typewriterText = raw;
     el.dataset.cineSplit = "1";
     el.setAttribute("aria-label", raw);
     el.textContent = "";
@@ -94,7 +93,7 @@
 
   const unsplitWords = (el) => {
     if (!el || el.dataset.cineSplit !== "1") return;
-    el.textContent = el.dataset.typewriterText || el.getAttribute("aria-label") || "";
+    el.textContent = el.textContent || el.getAttribute("aria-label") || "";
     delete el.dataset.cineSplit;
     el.removeAttribute("aria-label");
   };
@@ -180,7 +179,7 @@
       const mm = gsap.matchMedia();
       const desktop = isDesktop();
 
-      /* Hero exit · content fades with opacity only (never visibility:hidden) */
+      /* Keep hero content visible when returning from other sections. */
       const hero = document.querySelector(".hero");
       const inner = document.querySelector(".hero__inner");
       const ambient = document.querySelector(".hero__ambient");
@@ -190,45 +189,7 @@
 
       if (hero && inner) {
         gsap.set(inner, { clearProps: "transform,opacity,visibility" });
-        gsap.set(inner, { opacity: 1, y: 0, scale: 1, visibility: "visible" });
         if (ambient) gsap.set(ambient, { clearProps: "transform" });
-
-        const restoreHero = () => {
-          gsap.set(inner, {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            visibility: "visible",
-          });
-          inner.style.visibility = "visible";
-          inner.style.opacity = "1";
-        };
-
-        gsap.fromTo(
-          inner,
-          { y: 0, opacity: 1, scale: 1 },
-          {
-            y: 72,
-            opacity: 0,
-            scale: 0.988,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: hero,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.55,
-              invalidateOnRefresh: true,
-              onEnterBack: restoreHero,
-              onLeaveBack: restoreHero,
-              onUpdate: (self) => {
-                /* Never leave visibility:hidden; restore fully near top */
-                inner.style.visibility = "visible";
-                if (self.progress <= 0.015) restoreHero();
-              },
-            },
-          }
-        );
 
         if (ambient) {
           gsap.fromTo(
@@ -274,7 +235,6 @@
         experience: { scrub: 1.35, rotate: 0, yPercent: 110, mode: "mask" },
         testimonials: { scrub: 1.05, rotate: 2, yPercent: 120, mode: "soft" },
         projects: { scrub: 1.45, rotate: 0, yPercent: 150, mode: "epic" },
-        resume: { scrub: 1.1, rotate: 0, yPercent: 115, mode: "rise" },
         contact: { scrub: 1.2, rotate: 0, yPercent: 125, mode: "center" },
       };
 
@@ -348,13 +308,8 @@
         .filter((el) => {
           if (el.closest(".hero")) return false;
           if (el.classList.contains("section__head")) return false;
-          if (el.classList.contains("skill-card")) return false;
           if (el.classList.contains("timeline__item")) return false;
-          if (el.classList.contains("project-card")) return false;
           if (el.classList.contains("contact")) return false;
-          if (el.classList.contains("about__text") || el.classList.contains("about__card")) {
-            return false;
-          }
           return true;
         })
         .forEach((el) => {
@@ -376,150 +331,6 @@
             }
           );
         });
-
-      /* About · opposing depth columns */
-      const aboutText = document.querySelector(".about__text");
-      const aboutCard = document.querySelector(".about__card");
-      const aboutFacts = gsap.utils.toArray(".about__facts li");
-
-      if (aboutText) {
-        gsap.fromTo(
-          aboutText,
-          {
-            autoAlpha: 0,
-            x: desktop ? -64 : 0,
-            y: 40,
-            clipPath: desktop ? "inset(0 40% 0 0)" : "inset(18% 0 0 0)",
-          },
-          {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            clipPath: "inset(0 0% 0 0)",
-            duration: 1.35,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: "#about",
-              start: "top 72%",
-              toggleActions: "play none none none",
-              onEnter: () => markRevealed(aboutText),
-            },
-          }
-        );
-      }
-
-      if (aboutCard) {
-        gsap.fromTo(
-          aboutCard,
-          {
-            autoAlpha: 0,
-            x: desktop ? 72 : 0,
-            y: 48,
-            scale: 0.9,
-            rotateY: desktop ? -12 : 0,
-            transformOrigin: "left center",
-          },
-          {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-            rotateY: 0,
-            duration: 1.4,
-            delay: 0.12,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: "#about",
-              start: "top 70%",
-              toggleActions: "play none none none",
-              onEnter: () => markRevealed(aboutCard),
-            },
-          }
-        );
-      }
-
-      if (aboutFacts.length) {
-        gsap.fromTo(
-          aboutFacts,
-          { autoAlpha: 0, x: -24 },
-          {
-            autoAlpha: 1,
-            x: 0,
-            duration: 0.7,
-            stagger: 0.08,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: ".about__facts",
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      }
-
-      mm.add("(min-width: 900px)", () => {
-        if (aboutText) {
-          gsap.fromTo(
-            aboutText,
-            { y: 36 },
-            {
-              y: -28,
-              ease: "none",
-              scrollTrigger: {
-                trigger: "#about",
-                start: "top 65%",
-                end: "bottom top",
-                scrub: 1.35,
-              },
-            }
-          );
-        }
-        if (aboutCard) {
-          gsap.fromTo(
-            aboutCard,
-            { y: 56 },
-            {
-              y: -40,
-              ease: "none",
-              scrollTrigger: {
-                trigger: "#about",
-                start: "top 65%",
-                end: "bottom top",
-                scrub: 1.55,
-              },
-            }
-          );
-        }
-      });
-
-      /* Skills · rising cascade with depth tilt */
-      const skillCards = gsap.utils.toArray(".skills-carousel .skill-card.reveal");
-      if (skillCards.length) {
-        gsap.set(skillCards, {
-          autoAlpha: 0,
-          y: 72,
-          rotateX: desktop ? 16 : 0,
-          scale: 0.94,
-          transformOrigin: "50% 100%",
-        });
-        ScrollTrigger.create({
-          trigger: "#skills",
-          start: "top 68%",
-          once: true,
-          onEnter: () => {
-            gsap.to(skillCards, {
-              autoAlpha: 1,
-              y: 0,
-              rotateX: 0,
-              scale: 1,
-              duration: 1.05,
-              stagger: { each: 0.09, from: "start" },
-              ease: "power3.out",
-              onStart: () => skillCards.forEach(markRevealed),
-            });
-          },
-        });
-      }
 
       /* Experience · side-entry chapters */
       gsap.utils.toArray(".timeline__item.reveal").forEach((item, i) => {
@@ -564,145 +375,6 @@
           );
         }
       });
-
-      /* Testimonials · aperture open */
-      const testimonials = document.querySelector("#testimonialCarousel");
-      if (testimonials) {
-        markRevealed(testimonials);
-        gsap.fromTo(
-          testimonials,
-          {
-            autoAlpha: 0,
-            scale: 0.92,
-            clipPath: "inset(12% 10% 12% 10% round 8px)",
-          },
-          {
-            autoAlpha: 1,
-            scale: 1,
-            clipPath: "inset(0% 0% 0% 0% round 8px)",
-            duration: 1.35,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: "#testimonials",
-              start: "top 78%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      }
-
-      /* Projects · depth unfold with clip */
-      const projectsSection = document.querySelector("#projects");
-      const projectsStage = projectsSection?.querySelector(".projects");
-      const projectCards = gsap.utils.toArray("#projects .project-card");
-
-      if (projectsStage && projectCards.length) {
-        projectsStage.classList.add("projects--cinematic");
-        gsap.set(projectCards, {
-          clearProps: "transform,opacity,visibility,filter,x,y,scale,rotateX,clipPath",
-        });
-
-        projectCards.forEach((card, i) => {
-          const cover = card.querySelector("[class*='-cover']");
-          const content = card.querySelector(".project-card__content, .project-card__top");
-          const fromLeft = i % 2 === 0;
-
-          gsap.fromTo(
-            card,
-            {
-              autoAlpha: 0,
-              y: 100,
-              x: desktop ? (fromLeft ? -40 : 40) : 0,
-              scale: 0.88,
-              rotateX: desktop ? 14 : 0,
-              rotateZ: desktop ? (fromLeft ? -1.6 : 1.6) : 0,
-              clipPath: "inset(78% 0 0 0)",
-              transformOrigin: "50% 90%",
-            },
-            {
-              autoAlpha: 1,
-              y: 0,
-              x: 0,
-              scale: 1,
-              rotateX: 0,
-              rotateZ: 0,
-              clipPath: "inset(0% 0 0 0)",
-              duration: 1.45,
-              delay: i * 0.14,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 94%",
-                toggleActions: "play none none none",
-                onEnter: () => markRevealed(card),
-              },
-            }
-          );
-
-          if (cover) {
-            gsap.fromTo(
-              cover,
-              { scale: 1.22, yPercent: -10 },
-              {
-                scale: 1,
-                yPercent: 0,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.45,
-                },
-              }
-            );
-          }
-
-          if (content) {
-            gsap.fromTo(
-              content,
-              { y: 40, autoAlpha: 0.15 },
-              {
-                y: 0,
-                autoAlpha: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top 90%",
-                  end: "top 38%",
-                  scrub: 1.15,
-                },
-              }
-            );
-          }
-        });
-
-        if (desktop) {
-          let shine = projectsStage.querySelector(".projects__shine-band");
-          if (!shine) {
-            const wrap = document.createElement("span");
-            wrap.className = "projects__shine";
-            wrap.setAttribute("aria-hidden", "true");
-            shine = document.createElement("span");
-            shine.className = "projects__shine-band";
-            wrap.appendChild(shine);
-            projectsStage.appendChild(wrap);
-          }
-          gsap.fromTo(
-            shine,
-            { xPercent: 0 },
-            {
-              xPercent: 100 / 0.28,
-              ease: "none",
-              scrollTrigger: {
-                trigger: projectsSection,
-                start: "top 85%",
-                end: "bottom 30%",
-                scrub: true,
-              },
-            }
-          );
-        }
-      }
 
       /* Contact · scale settle + title rise */
       const contact = document.querySelector(".contact.reveal");
@@ -806,5 +478,8 @@
     window.setTimeout(build, 50);
   });
 
+  document.querySelectorAll(".work-copy details").forEach((note) => {
+    note.addEventListener("toggle", () => ScrollTrigger.refresh());
+  });
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();

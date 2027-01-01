@@ -1,17 +1,49 @@
-/* Orbital Black. The movie contains only the metal and its orbit.
-   The live hero runs under the last part of the intro, on its original clock. */
-(() => {
+/* The signature is the hero heading itself, including its interactive first letter. */
+(function () {
   const root = document.documentElement;
+  const stage = document.getElementById("heroStage");
+  const name = document.getElementById("heroName");
   const overlay = document.getElementById("siteIntro");
-  const film = overlay.querySelector("video");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Use layout coordinates so scrolling and the launch transforms don't move the targets.
+  function pageTop(element) {
+    let top = 0;
+    for (; element; element = element.offsetParent) top += element.offsetTop;
+    return top;
+  }
+
+  stage.worldTargets = () => {
+    const { width, height } = stage.getBoundingClientRect();
+    const actions = document.querySelector("#heroLaunch .hero__actions");
+    let horizon = height * .65;
+    if (actions && matchMedia("(min-width: 1025px)").matches) {
+      const bottom = pageTop(actions) + actions.offsetHeight - pageTop(stage);
+      horizon = Math.max(height * .35, Math.min(bottom + 56, height * .62));
+    }
+    return { horizon, pearlX: width * .9, pearlY: height * .25 };
+  };
+
+  const text = name.textContent.trim();
+  const initial = document.createElement("span");
+  initial.className = "hero__initial char";
+  initial.textContent = text[0];
+  const tail = document.createElement("span");
+  tail.className = "hero__tail";
+  tail.textContent = text.slice(1);
+  name.setAttribute("aria-label", text);
+  name.replaceChildren(initial, tail);
+
+  const film = overlay.querySelector("video");
   const controller = new AbortController();
   const { signal } = controller;
+  const animations = [];
   let deadline;
 
   function launch() {
     if (!root.classList.contains("site-intro-pending")) return;
-    root.classList.remove("site-intro-pending");
+    root.classList.remove("site-intro-pending", "orbital-playing");
+    animations.forEach(animation => animation.cancel());
     window.dispatchEvent(new CustomEvent("site-intro:done"));
   }
 
@@ -20,8 +52,6 @@
     controller.abort();
     clearTimeout(deadline);
     launch();
-    root.classList.remove("orbital-playing", "orbital-covered");
-    film.pause();
     overlay.remove();
   }
 
@@ -30,64 +60,58 @@
     return;
   }
 
+  // The light cores stay at their destinations until Horizon submits its first
+  // frame. Keep both wave fronts independent of the fading cores.
+  function land() {
+    if (signal.aborted) return;
+    clearTimeout(deadline);
+    film.remove();
+    const lights = overlay.querySelectorAll(".orbital-light");
+    for (const light of lights) {
+      light.style.transform = getComputedStyle(light).transform;
+    }
+    overlay.classList.add("is-landing");
+    function impact() {
+      clearTimeout(deadline);
+      stage.removeEventListener("worlds:visible", impact);
+      overlay.classList.add("is-rippling");
+      deadline = setTimeout(finish, 1550);
+    }
+    stage.addEventListener("worlds:visible", impact, { once: true, signal });
+    deadline = setTimeout(impact, 1000);
+    launch();
+    if (stage.classList.contains("no-webgl")) impact();
+  }
+
   const ease = t => {
     t = Math.max(0, Math.min(t, 1));
     return t * t * (3 - 2 * t);
   };
   const mix = (a, b, t) => a + (b - a) * t;
 
-  // Match Horizon's projection in layout coordinates, ignoring launch transforms.
-  function topOf(el) {
-    let y = 0;
-    for (; el; el = el.offsetParent) y += el.offsetTop;
-    return y;
-  }
-
-  function targets() {
-    const stage = document.getElementById("heroStage");
-    const rect = stage.getBoundingClientRect();
-    const actions = document.querySelector("#heroLaunch .hero__actions");
-    const bottom = topOf(actions) + actions.offsetHeight - topOf(stage);
-    const horizon = matchMedia("(min-width: 1025px)").matches
-      ? Math.max(rect.height * .35, Math.min(bottom + 56, rect.height * .62))
-      : rect.height * .65;
-    return [
-      [rect.left + rect.width / 2, rect.top + horizon],
-      [rect.left + rect.width * .9, rect.top + rect.height * .25]
-    ];
-  }
-
   function start() {
     if (signal.aborted) return;
     const width = overlay.clientWidth;
     const height = overlay.clientHeight;
-    const name = document.getElementById("heroName");
-    const wrap = name.parentElement.getBoundingClientRect();
-    const title = name.cloneNode(true);
-    title.removeAttribute("id");
-    title.className = "orbital-name";
-    title.removeAttribute("style");
-    const layer = overlay.querySelector(".orbital-layer");
-    layer.append(title);
-    const letters = [...title.querySelectorAll(".char")];
-    if (!letters.length) return finish();
-
-    const box = title.getBoundingClientRect();
-    const first = letters[0].getBoundingClientRect();
-    const em = parseFloat(getComputedStyle(title).fontSize);
-    const left = name.getBoundingClientRect().left;
+    const box = name.getBoundingClientRect();
+    const first = initial.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(name).fontSize);
     const center = (width - box.width) / 2;
     const rest = box.width - first.width;
     const top = (height - first.height) / 2;
     const size = Math.min(height, width * 1.02, 1080);
-    const destinations = targets();
+    const rect = stage.getBoundingClientRect();
+    const { horizon, pearlX, pearlY } = stage.worldTargets();
+    const destinations = [
+      [rect.left + rect.width / 2, rect.top + horizon],
+      [rect.left + pearlX, rect.top + pearlY]
+    ];
     const lights = overlay.querySelectorAll(".orbital-light");
     const raster = Math.min(size, film.videoHeight || 576);
     film.style.height = raster + "px";
     film.style.width = raster * 16 / 9 + "px";
 
     // Build compositor keyframes once. No layout reads or canvas copies during playback.
-    const animations = [];
     function animate(el, frames, delay, duration) {
       const animation = el.animate(frames, { duration, delay, fill: "both" });
       animation.pause();
@@ -105,13 +129,13 @@
       const sweep = ease((t - 3.35) / .86);
       const land = ease((t - 4.3) / 1.09);
       const morph = ease(t - 3.84);
-      const tx = mix(center, left, land);
-      const ty = mix(top, wrap.top, land);
+      const tx = mix(center, box.left, land);
+      const ty = mix(top, first.top, land);
       const x = mix(width / 2, tx + first.width / 2 + rest * (1 - sweep)
         + em * (.065 * morph - .04), right);
       const y = ty + first.height / 2 + em * .025 * morph;
       const side = mix(size, em * (1.17 - .07 * morph), right);
-      return { x, y, tx, ty, side, t };
+      return { x, y, tx, ty, side, t, sweep };
     }
 
     animate(film, samples(2800, ms => {
@@ -119,17 +143,29 @@
       return { transform: move(x - raster * 8 / 9, y - raster / 2, side / raster),
         opacity: 1 - ease((t - 4.74) / .24) };
     }), 0, 2800);
-    const bounds = letters.map(letter => letter.getBoundingClientRect());
-    animate(title, samples(3100, ms => {
+
+    // Wipe the real heading behind the returning S, then let the same
+    // letters settle into their interactive positions.
+    const landing = animate(name, samples(3070, ms => {
       const { tx, ty } = position(ms);
-      return { transform: move(tx, ty) };
-    }), 0, 3100);
-    letters.forEach((letter, i) => {
-      const r = bounds[i];
-      const progress = Math.max(0, Math.min(1, (box.right - r.right) / rest));
-      // Invert smoothstep for a letter-by-letter wipe following the metal.
-      const at = .5 - Math.sin(Math.asin(1 - 2 * progress) / 3);
-      animate(letter, [{ opacity: 0 }, { opacity: 1 }], i ? 1730 + 544 * at : 2610, i ? 112 : 145);
+      return { transform: move(tx - box.left, ty - first.top) };
+    }), 0, 3070);
+    animate(tail, samples(650, ms => {
+      const { sweep } = position(1700 + ms);
+      return { clipPath: `inset(-40% -12% -40% ${112 - 120 * sweep}%)` };
+    }), 1700, 650);
+    animate(initial, [{ opacity: 0 }, { opacity: 1 }], 2620, 145);
+    const chars = tail.querySelectorAll(".char");
+    chars.forEach((char, i) => {
+      animate(char, [
+        { transform: "translateY(.075em)", opacity: .55 },
+        { transform: "translateY(0)", opacity: 1 }
+      ], 1750 + (chars.length - i - 1) * 48, 225);
+      animate(char, [
+        { textShadow: "0 0 0 transparent" },
+        { textShadow: "0 0 .16em #abdfff" },
+        { textShadow: "0 0 0 transparent" }
+      ], 2220 + i * 36, 340);
     });
 
     lights.forEach((el, i) => {
@@ -147,50 +183,28 @@
         return { transform: move(px + arc * width * (i ? .085 : -.09),
           py + arc * height * (i ? -.21 : .2), .65 + .58 * p), opacity: ease((t - 1.55) / .45) };
       }), 500, 2550);
-      animate(el, [{ opacity: 1 }, { opacity: 0 }], 3050, 690).effect.updateTiming({ fill: "forwards" });
-      const wave = el.firstElementChild;
-      animate(wave, [
-        { opacity: 0, transform: "scale(.02)" },
-        { opacity: .55, offset: .22, transform: "scale(.37)" },
-        { opacity: 0, transform: "scale(1)" }
-      ], 3030, 700);
     });
 
-    animate(layer.querySelector(".orbital-dawn"), [{ opacity: 1 }, { opacity: 0 }], 600, 1830);
-    animate(layer, [{ opacity: 1 }, { opacity: 0 }], 3010, 610);
-    // Start the existing nav, spring lettering and worlds under cover.
-    const handoff = setTimeout(launch, 1650);
-    const uncover = setTimeout(() => root.classList.remove("orbital-covered"), 2770);
-    signal.addEventListener("abort", () => {
-      clearTimeout(handoff);
-      clearTimeout(uncover);
-    });
-    const end = animate(overlay, [{ opacity: 1 }, { opacity: 0 }], 3670, 90);
-    end.onfinish = finish;
+    landing.onfinish = land;
+    root.classList.add("orbital-playing");
+    clearTimeout(deadline);
+    deadline = setTimeout(finish, 4200);
     window.addEventListener("resize", () => {
       if (innerWidth !== width || Math.abs(innerHeight - height) > 100) finish();
     }, { signal });
-    root.classList.add("orbital-playing", "orbital-covered");
-    clearTimeout(deadline);
-    deadline = setTimeout(finish, 4400);
     const epoch = performance.now() - film.currentTime * 1000;
     for (const animation of animations) animation.startTime = epoch;
   }
 
   motion.addEventListener("change", finish, { signal });
   film.addEventListener("error", finish, { signal });
-  deadline = setTimeout(finish, 2800);
+  deadline = setTimeout(finish, 3200);
   film.muted = true;
   film.src = film.dataset.src;
-
-  // Keep shader compilation out of the pullback on a cold load, without
-  // waiting indefinitely for external textures on a slow connection.
   document.addEventListener("DOMContentLoaded", async () => {
-    if (window.__heroScenePending && !window.__heroSceneReady) {
-      await new Promise(resolve => {
-        window.addEventListener("hero-scene:ready", resolve, { once: true, signal });
-        setTimeout(resolve, 700);
-      });
+    // Give shader compilation a short head start on cold loads.
+    if (stage.preparingWorlds) {
+      await Promise.race([stage.preparingWorlds, new Promise(resolve => setTimeout(resolve, 350))]);
     }
     if (!signal.aborted) film.play().then(start).catch(finish);
   }, { once: true, signal });
