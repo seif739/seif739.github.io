@@ -149,6 +149,52 @@ body::-webkit-scrollbar { display: none; width: 0; height: 0; }
   background: var(--ambient-bg);
   transition: background .35s var(--ease), opacity .48s var(--ease);
 }
+/* Leave room for the existing 4% scroll parallax. */
+.bg-ambient:has(.ambient-wave) { inset: -5% 0; }
+.bg-ambient:has(.ambient-wave)::before,
+.bg-ambient:has(.ambient-wave)::after { display: none; }
+.ambient-wave { display: block; width: 100%; height: 100%; }
+
+.ambient-sky, .ambient-twinkles {
+  position: absolute;
+  inset: 0 0 -11%;
+  pointer-events: none;
+}
+.ambient-stars { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-twinkles span { transition: transform .4s ease-out; }
+  @supports (animation-timeline: scroll()) {
+    .ambient-sky, .ambient-twinkles {
+      animation: sky-drift linear both;
+      animation-timeline: scroll(root block);
+    }
+    .ambient-twinkles { --sky-shift: -10%; }
+  }
+}
+@keyframes sky-drift {
+  to { transform: translateY(var(--sky-shift, -6%)); }
+}
+.ambient-twinkles span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #e2f5ff;
+  box-shadow: 0 0 4px 1px #94caff38;
+  opacity: .46;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-twinkles span {
+    animation: star-twinkle var(--period) ease-in-out var(--delay) infinite;
+  }
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: .28; }
+  37% { opacity: .70; }
+  68% { opacity: .36; }
+  82% { opacity: .5; }
+}
+
 .bg-ambient::after {
   content: "";
   position: absolute;
@@ -962,6 +1008,9 @@ body.profile-modal-open .nav__brand {
 }
 /* Keep class for JS compatibility; shimmer retired for solid editorial type */
 .hero__name--shimmer { color: var(--text); }
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero__name--shimmer { background-image: none !important; }
+}
 .hero__role {
   margin-top: 22px;
   max-width: 34em;

@@ -88,7 +88,7 @@
   <link rel="icon" href="assets/favicon.svg?v=20260822e" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon.png?v=20260822e" type="image/png" sizes="180x180" />
   <link rel="apple-touch-icon" href="assets/favicon.png?v=20260822e" />
-  <link rel="stylesheet" href="css/styles.css?v=20261016clean1" />
+  <link rel="stylesheet" href="css/styles.css?v=starlight4" />
   <link rel="stylesheet" href="css/motion.css?v=20261016clean1" />
   <link rel="stylesheet" href="css/hero-horizon.css?v=20261003horizon14" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css" />
@@ -106,15 +106,11 @@
   </div>
 
   <div class="bg-ambient" aria-hidden="true">
-    <div class="sheen-overlay"></div>
-    <div class="atelier-field">
-      <span class="atelier-mist atelier-mist--a"></span>
-      <span class="atelier-mist atelier-mist--b"></span>
-      <span class="atelier-mist atelier-mist--c"></span>
-      <span class="atelier-sheen"></span>
+    <canvas class="ambient-wave" width="80" height="60"></canvas>
+    <div class="ambient-sky">
+      <canvas class="ambient-stars"></canvas>
     </div>
-    <div class="film-grain"></div>
-    <div class="vignette"></div>
+    <div class="ambient-twinkles"></div>
   </div>
 
   <header class="nav" id="nav">
@@ -999,6 +995,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js" defer></script>
+  <script src="js/ambient-wave.js?v=starlight4" defer></script>
   <script src="js/i18n.js?v=20261005dark1" defer></script>
   <script src="js/site-intro.js?v=20261005perf2" defer></script>
   <script src="js/main.js?v=20261005perf2" defer></script>
