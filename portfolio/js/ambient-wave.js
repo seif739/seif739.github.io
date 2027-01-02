@@ -11,6 +11,39 @@
   const { sin, cos, exp } = Math;
   const glow = (x, y) => exp(-x * x - y * y);
 
+  // Rasterize the stars only when the viewport changes. Cap the backing store
+  // so high-density screens never need a full-resolution sky texture.
+  const sky = document.querySelector(".ambient-stars");
+  const stars = sky?.getContext("2d");
+  if (stars) {
+    const observer = new ResizeObserver(([{ contentRect: { width: w, height: h } }]) => {
+      if (!w || !h) return;
+      const scale = Math.min(devicePixelRatio, 2, 1800 / Math.max(w, h));
+      sky.width = Math.round(w * scale);
+      sky.height = Math.round(h * scale);
+      stars.scale(scale, scale);
+      let seed = 739;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const count = Math.min(230, Math.round(w * h / 8400));
+      for (let i = 0; i < count; i++) {
+        const x = random() * w, y = random() * h;
+        const bright = i % 13 === 0;
+        stars.fillStyle = i % 7 ? "#cbe4ff" : "#ffebd2";
+        stars.globalAlpha = bright ? .78 : .24 + random() * .38;
+        stars.beginPath();
+        stars.arc(x, y, bright ? 1.05 : .45 + random() * .4, 0, Math.PI * 2);
+        stars.fill();
+        if (bright) {
+          stars.globalAlpha = .09;
+          stars.beginPath();
+          stars.arc(x, y, 2.6, 0, Math.PI * 2);
+          stars.fill();
+        }
+      }
+    });
+    observer.observe(sky);
+  }
+
   function paint(t) {
     let offset = 0;
     for (let row = 0; row < height; row++) {
@@ -22,16 +55,16 @@
         const arc = x + .65 * v + .55 * v * v;
         const plum = glow((arc - .36) / .19, v / .46);
         const cyan = glow((arc - .5) / .072, v / .4);
-        const slate = glow((x - .23 + .18 * v) / .26, (v - .62) / .53);
+        const slate = .42 * glow((x - .23 + .18 * v) / .26, (v - .62) / .53);
         const rim = x - .45 - .17 * sin(3.8 * v + t);
         const teal = glow(rim / .12, (v - 1) / .29);
         const iris = glow((rim - .105) / .1, (v - 1) / .25);
-        const ember = glow((x - .74) / .32, (v - 1) / .37)
-          + .68 * glow(x / .47, v / .4) + .5 * glow((x - 1) / .21, (v - .2) / .28);
+        const ember = .48 * (glow((x - .74) / .32, (v - 1) / .37)
+          + .68 * glow(x / .47, v / .4) + .5 * glow((x - 1) / .21, (v - .2) / .28));
 
-        frame.data[offset++] = 2 + 37 * plum + 6 * cyan + 21 * slate + 6 * teal + 30 * iris + 34 * ember;
-        frame.data[offset++] = 2 + 35 * plum + 33 * cyan + 26 * slate + 43 * teal + 20 * iris + 5 * ember;
-        frame.data[offset++] = 5 + 54 * plum + 44 * cyan + 40 * slate + 45 * teal + 53 * iris + 4 * ember;
+        frame.data[offset++] = 1 + 37 * plum + 6 * cyan + 21 * slate + 6 * teal + 30 * iris + 34 * ember;
+        frame.data[offset++] = 1 + 35 * plum + 33 * cyan + 26 * slate + 43 * teal + 20 * iris + 5 * ember;
+        frame.data[offset++] = 3 + 54 * plum + 44 * cyan + 40 * slate + 45 * teal + 53 * iris + 4 * ember;
         frame.data[offset++] = 255;
       }
     }
