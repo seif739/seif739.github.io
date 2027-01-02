@@ -15,7 +15,8 @@
   // so high-density screens never need a full-resolution sky texture.
   const sky = document.querySelector(".ambient-stars");
   const stars = sky?.getContext("2d");
-  if (stars) {
+  const twinkles = document.querySelector(".ambient-twinkles");
+  if (stars && twinkles) {
     const observer = new ResizeObserver(([{ contentRect: { width: w, height: h } }]) => {
       if (!w || !h) return;
       const scale = Math.min(devicePixelRatio, 2, 1800 / Math.max(w, h));
@@ -24,14 +25,26 @@
       stars.scale(scale, scale);
       let seed = 739;
       const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-      const count = Math.min(230, Math.round(w * h / 8400));
+      // Animate only a small, fixed budget of points. The rest stay baked into the canvas.
+      const count = Math.min(2400, Math.round(w * h / 1450));
+      const lights = document.createDocumentFragment();
+      for (let i = 0; i < Math.min(28, Math.ceil(count / 28)); i++) {
+        const star = document.createElement("span");
+        star.style.left = random() * 100 + "%";
+        star.style.top = random() * 100 + "%";
+        star.style.setProperty("--period", 4 + random() * 5 + "s");
+        star.style.setProperty("--delay", -random() * 9 + "s");
+        lights.append(star);
+      }
+      twinkles.replaceChildren(lights);
+      seed = 1739;
       for (let i = 0; i < count; i++) {
         const x = random() * w, y = random() * h;
-        const bright = i % 13 === 0;
+        const bright = i % 23 === 0;
         stars.fillStyle = i % 7 ? "#cbe4ff" : "#ffebd2";
-        stars.globalAlpha = bright ? .78 : .24 + random() * .38;
+        stars.globalAlpha = bright ? .88 : .36 + random() * .4;
         stars.beginPath();
-        stars.arc(x, y, bright ? 1.05 : .45 + random() * .4, 0, Math.PI * 2);
+        stars.arc(x, y, bright ? 1.05 : .5 + random() * .36, 0, Math.PI * 2);
         stars.fill();
         if (bright) {
           stars.globalAlpha = .09;
@@ -82,6 +95,7 @@
 
   function sync() {
     clearTimeout(timer);
+    timer = 0;
     if (!document.hidden) tick();
   }
   motion.addEventListener("change", sync);

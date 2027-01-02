@@ -162,36 +162,30 @@ body::-webkit-scrollbar { display: none; width: 0; height: 0; }
   height: 100%;
   pointer-events: none;
 }
-.ambient-comet { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .ambient-comet {
-    display: block;
-    position: absolute;
-    top: 17%;
-    left: 72%;
-    width: clamp(42px, 6vw, 94px);
-    height: 1px;
-    background: linear-gradient(90deg, #def3ff, #a3ceff66 24%, transparent);
-    opacity: 0;
-    animation: comet-pass 25s 5s linear infinite;
-  }
-  .ambient-comet::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #effaff;
-    box-shadow: 0 0 5px #b8dcff;
-  }
-  .project-open .ambient-comet,
-  .is-page-hidden .ambient-comet { animation-play-state: paused; }
+.ambient-twinkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-@keyframes comet-pass {
-  0% { transform: rotate(-24deg); opacity: 0; }
-  1% { opacity: .75; }
-  4%, 100% { transform: rotate(-24deg) translateX(-27vmax); opacity: 0; }
+.ambient-twinkles span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #e2f5ff;
+  box-shadow: 0 0 4px 1px #94caff55;
+  opacity: .65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-twinkles span {
+    animation: star-twinkle var(--period) ease-in-out var(--delay) infinite;
+  }
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: .42; }
+  37% { opacity: .94; }
+  68% { opacity: .54; }
+  82% { opacity: .68; }
 }
 
 .bg-ambient::after {
