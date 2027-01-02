@@ -26,7 +26,7 @@
       let seed = 739;
       const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
       // Animate only a small, fixed budget of points. The rest stay baked into the canvas.
-      const count = Math.min(2400, Math.round(w * h / 1450));
+      const count = Math.min(4200, Math.round(w * h / 820));
       const lights = document.createDocumentFragment();
       for (let i = 0; i < Math.min(28, Math.ceil(count / 28)); i++) {
         const star = document.createElement("span");
@@ -42,12 +42,12 @@
         const x = random() * w, y = random() * h;
         const bright = i % 23 === 0;
         stars.fillStyle = i % 7 ? "#cbe4ff" : "#ffebd2";
-        stars.globalAlpha = bright ? .88 : .36 + random() * .4;
+        stars.globalAlpha = bright ? .66 : .24 + random() * .31;
         stars.beginPath();
         stars.arc(x, y, bright ? 1.05 : .5 + random() * .36, 0, Math.PI * 2);
         stars.fill();
         if (bright) {
-          stars.globalAlpha = .09;
+          stars.globalAlpha = .055;
           stars.beginPath();
           stars.arc(x, y, 2.6, 0, Math.PI * 2);
           stars.fill();
@@ -55,6 +55,41 @@
       }
     });
     observer.observe(sky);
+  }
+
+  // Reuse the sky pixels under the pointer. Only the small highlight changes.
+  const focus = document.querySelector(".ambient-focus");
+  const patch = focus?.getContext("2d");
+  if (stars && patch) {
+    let x, y, pending = 0;
+    function highlight() {
+      pending = 0;
+      const rect = sky.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const size = focus.width;
+      const left = Math.round(x - rect.left - size / 2);
+      const top = Math.round(y - rect.top - size / 2);
+      const sx = sky.width / rect.width, sy = sky.height / rect.height;
+      patch.clearRect(0, 0, size, size);
+      patch.drawImage(sky, left * sx, top * sy, size * sx, size * sy, 0, 0, size, size);
+      focus.style.transform = `translate(${left}px, ${top}px)`;
+      focus.classList.add("is-active");
+    }
+    function clearFocus() {
+      cancelAnimationFrame(pending);
+      pending = 0;
+      focus.classList.remove("is-active");
+    }
+    window.addEventListener("pointermove", event => {
+      if (motion.matches || event.pointerType !== "mouse") return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!pending) pending = requestAnimationFrame(highlight);
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", clearFocus);
+    window.addEventListener("blur", clearFocus);
+    window.addEventListener("resize", clearFocus);
+    motion.addEventListener("change", clearFocus);
   }
 
   function paint(t) {
